@@ -1,0 +1,27 @@
+# Temporary build-branch-only real-session QA. Deletes its own test user.
+name: QA Big Ten Auth and RLS (Temporary)
+
+on:
+  push:
+    branches:
+      - build/big-ten-basketball-2027
+    paths:
+      - .github/workflows/qa-auth-connection.yml
+
+permissions:
+  contents: read
+
+jobs:
+  auth-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests==2.32.3
+      - name: Exercise real test user and remove it
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python scripts/qa_live_auth.py
