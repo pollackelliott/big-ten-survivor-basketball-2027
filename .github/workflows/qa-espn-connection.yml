@@ -1,6 +1,6 @@
-# Temporary, build-branch-only full-season rerun after verified venue normalization.
-# Never writes scores: --dry-run blocks every Supabase PATCH.
-name: QA Big Ten ESPN Connection (Read Only)
+# Temporary, build-branch-only preseason metadata import.
+# --times-only ensures a PATCH can change tipoff_at, never scores or final flags.
+name: QA Big Ten Tipoff Metadata Import
 
 on:
   push:
@@ -46,11 +46,11 @@ jobs:
                       })
               print(day, 'sample_events=', conference[:10])
           PY
-      - name: Check known tipoff-time coverage without writes
+      - name: Import 2027 confirmed tipoff times only (no scores or results)
         env:
           SUPABASE_URL: https://tqjlcetusgtoaawkrzbq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_SECRET_KEY" || { echo 'SUPABASE_SECRET_KEY not available'; exit 1; }
-          python scripts/update_scores.py --all --times-only --dry-run
+          python scripts/update_scores.py --all --times-only
