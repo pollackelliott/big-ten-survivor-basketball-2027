@@ -15,18 +15,18 @@ permissions:
 jobs:
   dry-run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install requests==2.32.3
-      - name: Verify Supabase connection and check ESPN without writes
+      - name: Check all 160 schedule games against ESPN without writes
         env:
           SUPABASE_URL: https://tqjlcetusgtoaawkrzbq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_SECRET_KEY" || { echo 'SUPABASE_SECRET_KEY not available'; exit 1; }
-          python scripts/update_scores.py --week 1 --dry-run
+          python scripts/update_scores.py --all --dry-run
