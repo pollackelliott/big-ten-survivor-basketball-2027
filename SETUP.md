@@ -46,6 +46,15 @@
   completed Week 1, authenticated Week 1 `submit_pick` + `get_my_picks`, and
   commissioner result correction. In each case picks/results returned to zero;
   Week 1 remained closed.
+- An isolated Actions run exercised a **real, temporary Supabase Auth user**:
+  admin creation while public signups stayed off; password login; auth-to-player
+  trigger; correct name and Northwestern fandom; authenticated own-profile and
+  pick reads; REST table lockdown; closed-Week-1 pick rejection; anonymous
+  write denial; and commissioner RPC denial for a normal user. The test account
+  and player profile were both removed and verified absent afterward.
+- Frontend signup tests now also verify that a failed pick after account
+  creation gives recovery instructions, and that a display refresh error cannot
+  falsely report an already-saved pick as failed.
 - Security inspection: RLS is enabled for all five public tables; direct player,
   pick, and admin table access is not granted to browser roles. Supabase's
   security advisor flags intentional controlled security-definer RPCs and the
@@ -78,7 +87,8 @@
    160/160 ESPN reconciliation and idempotence passed (0 would-update),
    and 155 tipoffs safely hydrated. Exercise an actual result update only in a
    rollback-safe test before launch; scheduled automation stays inactive on build.
-9. [~] Initial rollback-only database gameplay QA and one-step signup mock
-   passed. Continue full matrix, including real Auth signup and direct API/RLS
-   checks. Do not open registration to the public for those tests.
+9. [~] Rollback-only gameplay QA, one-step signup mock, and real isolated Auth
+   session/API/RLS checks passed. Still required: a *true public signup* plus
+   successful Week 1 pick under launch settings, and remaining full QA matrix.
+   Do not open registration or Week 1 to the public before commissioner approval.
 10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.
