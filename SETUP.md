@@ -15,6 +15,11 @@
   fandom = Northwestern; sole entry in `public.admins`
 - February 5, 2027: Michigan State **at Illinois** (Week 6), verified in database
 - Week 1: must remain closed until final production QA and commissioner approval
+- Browser frontend now loads the new Supabase data with a publishable key, using
+  SEC Basketball interactions and the exact Big Ten Football visual palette
+- Frontend local contract test passes for 160 games, 18 teams, and all mini-byes;
+  a read-only local browser preview verified grid, weekly popups, rules, and closed signup
+- No production Pages deployment has occurred
 
 ## Intended production infrastructure
 
@@ -34,8 +39,9 @@
 4. [x] Seed and verify the live season data (via the Supabase SQL connection,
    equivalent to the data loaded by `scripts/initialize_season.py`).
 5. [x] Configure Auth URLs and commissioner user (keep public signups closed).
-6. Add browser publishable configuration.
-7. Build/preview UI using Big Ten Football theme + SEC Basketball functionality.
+6. [x] Add browser publishable configuration (public key only).
+7. [x] Implement and locally preview the initial UI using Big Ten Football theme
+   + SEC Basketball functionality. Continue end-to-end Auth/UI QA before launch.
 8. Add score automation secret and test ESPN sync.
 9. Run rollback gameplay QA + real Auth QA.
 10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.

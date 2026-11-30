@@ -27,6 +27,9 @@ jobs:
       - name: Run build tests
         run: python -m unittest tests/test_gameplay_model.py tests/test_score_sync.py tests/test_schedule_integrity.py -v
 
+      - name: Validate frontend schedule, markup, and public configuration
+        run: node scripts/validate_frontend.js
+
       - name: Check schema invariants
         run: |
           python - <<'PY'
