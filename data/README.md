@@ -1,0 +1,27 @@
+# Schedule data
+
+`normalized-schedule.json` is the canonical application schedule for Big Ten Survivor Basketball 2027.
+
+## Sources
+
+1. `2027 Big Ten Basketball Schedule Grid.xlsx`
+   - SHA-256: `911ff09462a356a40f8dcced8a33f20e904c28ad1bb142ad69fc4140373bcebe`
+   - Supplies the Survivor week structure and intended matchup grid.
+2. Big Ten Conference official 2026-27 conference schedule:
+   - https://bigten.org/news/2026/9/17/big-ten-announces-2026-27-mens-basketball-conference-schedule.aspx
+   - Supplies exact calendar dates and official home/away orientation.
+
+Only Survivor Weeks 1-10 are stored in application data.
+
+## Validation
+
+- 18 Big Ten teams.
+- 160 Survivor games.
+- Week game totals: W1 9; W2 18; W3 17; W4 16; W5 17; W6 14; W7 17; W8 17; W9 18; W10 17.
+- Weeks 2-10 mini-bye teams are derived by a one-game weekly count.
+- Every 2027 eligible Weeks 2-10 team has exactly one MIDWEEK and one WEEKEND game.
+- MIDWEEK = Monday-Thursday.
+- WEEKEND = Friday-Sunday.
+- One source discrepancy was found and explicitly resolved: the workbook reverses Illinois/Michigan State in Week 6; the official Big Ten schedule lists **Illinois at Michigan State** on February 5, 2027.
+
+The application should never infer eligibility from bucket membership. Eligibility is based on the number of scheduled games in the Survivor week.
