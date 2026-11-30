@@ -34,7 +34,7 @@
     "workbook": "2027 Big Ten Basketball Schedule Grid.xlsx",
     "workbook_sha256": "911ff09462a356a40f8dcced8a33f20e904c28ad1bb142ad69fc4140373bcebe",
     "official_schedule_url": "https://bigten.org/news/2026/9/17/big-ten-announces-2026-27-mens-basketball-conference-schedule.aspx",
-    "note": "The official Big Ten schedule supplies exact dates and resolves the Week 6 Illinois at Michigan State home/away discrepancy in the workbook."
+    "note": "The workbook and commissioner confirmation are authoritative for Week 6 Michigan State at Illinois; official date is February 5, 2027."
   },
   "mini_byes": {
     "2": [],
@@ -662,8 +662,8 @@
       "week": 6,
       "slot": "weekend",
       "scheduled_date": "2027-02-05",
-      "away": "Illinois",
-      "home": "Michigan State"
+      "away": "Michigan State",
+      "home": "Illinois"
     },
     {
       "week": 6,
