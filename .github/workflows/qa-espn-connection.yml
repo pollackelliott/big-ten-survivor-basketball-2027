@@ -1,6 +1,5 @@
-# Temporary, build-branch-only preseason metadata import.
-# --times-only ensures a PATCH can change tipoff_at, never scores or final flags.
-name: QA Big Ten Tipoff Metadata Import
+# Temporary, build-branch-only read-only idempotence check after metadata import.
+name: QA Big Ten Tipoff Idempotence (Read Only)
 
 on:
   push:
@@ -46,11 +45,13 @@ jobs:
                       })
               print(day, 'sample_events=', conference[:10])
           PY
-      - name: Import 2027 confirmed tipoff times only (no scores or results)
+      - name: Verify repeated tipoff sync makes zero writes
         env:
           SUPABASE_URL: https://tqjlcetusgtoaawkrzbq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_SECRET_KEY" || { echo 'SUPABASE_SECRET_KEY not available'; exit 1; }
-          python scripts/update_scores.py --all --times-only
+          result="$(python scripts/update_scores.py --all --times-only --dry-run)"
+          echo "$result"
+          echo "$result" | grep -q 'Checked 160 game(s); matched 160; would update 0; unmatched 0.'
