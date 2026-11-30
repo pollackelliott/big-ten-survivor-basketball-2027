@@ -51,15 +51,15 @@ class ScheduleIntegrityTests(unittest.TestCase):
                         ["midweek", "weekend"],
                     )
 
-    def test_official_week_six_correction_is_present(self):
+    def test_commissioner_confirmed_week_six_orientation_is_present(self):
         matches = [
             g for g in DATA["games"]
             if g["week"] == 6
             and {g["away"], g["home"]} == {"Illinois", "Michigan State"}
         ]
         self.assertEqual(len(matches), 1)
-        self.assertEqual(matches[0]["away"], "Illinois")
-        self.assertEqual(matches[0]["home"], "Michigan State")
+        self.assertEqual(matches[0]["away"], "Michigan State")
+        self.assertEqual(matches[0]["home"], "Illinois")
         self.assertEqual(matches[0]["scheduled_date"], "2027-02-05")
 
 
