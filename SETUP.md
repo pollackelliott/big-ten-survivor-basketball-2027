@@ -33,6 +33,12 @@
 - After this narrow correction, the full dry run matched **160/160** Survivor
   games to ESPN, with **0 unmatched**. The verified tipoff-time-only importer
   skips TBD times and normalizes equivalent ISO timestamps to avoid repeated writes.
+- The controlled metadata-only run populated 155 confirmed `tipoff_at` values.
+  Five ESPN TBD tipoffs remain null (listed in `data/README.md`). Post-run SQL
+  verified **160 games, 0 scores, 0 final results, 0 picks, Week 1 closed**.
+- A subsequent build-branch Actions read-only idempotence check matched all
+  **160 games** and reported **0 would-update** timestamps. The one-time ESPN
+  QA workflow was removed after these checks; the regular score workflow remains.
 - Live rollback SQL QA passed for eligibility and pending/warning/strike/0–2/safe
   status, plus a Game 1 third-strike elimination without ending the pool early.
   No picks or final scores persisted after rollback.
@@ -68,9 +74,10 @@
 6. [x] Add browser publishable configuration (public key only).
 7. [x] Implement and locally preview the initial UI using Big Ten Football theme
    + SEC Basketball functionality. Continue end-to-end Auth/UI QA before launch.
-8. [~] Score workflow and dry-run code added; Actions secret configured and
-   Week 1 read-only ESPN sync passed (9/9). Complete full-season read-only
-   reconciliation and then verify a controlled metadata write before launch.
+8. [~] Score workflow and dry-run code added; Actions secret configured,
+   160/160 ESPN reconciliation and idempotence passed (0 would-update),
+   and 155 tipoffs safely hydrated. Exercise an actual result update only in a
+   rollback-safe test before launch; scheduled automation stays inactive on build.
 9. [~] Initial rollback-only database gameplay QA and one-step signup mock
    passed. Continue full matrix, including real Auth signup and direct API/RLS
    checks. Do not open registration to the public for those tests.
