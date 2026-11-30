@@ -14,6 +14,13 @@
    - https://fightingillini.com/game-center/29614
    - https://msuspartans.com/sports/mbball/schedule
 
+ESPN's November 30, 2026 scoreboard feed also reverses that one game, listing
+Illinois at Michigan State. `scripts/update_scores.py` has a narrowly scoped
+exception for the confirmed February 5 fixture. It retains Michigan State as
+away and Illinois as home and transposes ESPN's away/home score fields if ESPN
+has not corrected its listing by game day. Other unexpected reversals still
+fail safely and require investigation.
+
 Only Survivor Weeks 1-10 are stored in application data.
 
 ## Validation

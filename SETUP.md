@@ -25,6 +25,11 @@
   in Supabase Auth; it is still ON during the closed QA stage.
 - Score workflow prepared for Tuesday–Sunday (including late Sunday) with a
   manual read-only `dry_run` option; it cannot run automatically from the build branch.
+- The commissioner added the GitHub Actions `SUPABASE_SECRET_KEY` without
+  sharing it. An isolated build-branch dry run verified the secret and matched
+  all nine Week 1 games against ESPN with zero changes to Supabase.
+- Full-season dry run surfaced ESPN's wrong home/away for February 5; a
+  single-fixture normalization with explicit score transposition is unit tested.
 - Live rollback SQL QA passed for eligibility and pending/warning/strike/0–2/safe
   status, plus a Game 1 third-strike elimination without ending the pool early.
   No picks or final scores persisted after rollback.
@@ -46,7 +51,8 @@
 - Auth: email/password; switch Confirm email OFF before public signups to support
   a true single-step signup plus immediate Week 1 pick
 - Browser: publishable key only
-- GitHub Actions: secret key only; `SUPABASE_SECRET_KEY` still needs configuring
+- GitHub Actions: `SUPABASE_SECRET_KEY` configured as repository secret;
+  secret key never appears in source or browser configuration
 
 ## Build sequence
 
@@ -59,9 +65,9 @@
 6. [x] Add browser publishable configuration (public key only).
 7. [x] Implement and locally preview the initial UI using Big Ten Football theme
    + SEC Basketball functionality. Continue end-to-end Auth/UI QA before launch.
-8. [~] Score workflow and dry-run code added. Still need to create the GitHub
-   Actions secret `SUPABASE_SECRET_KEY` (not shared in chat), test read-only
-   ESPN sync, and then verify a controlled write.
+8. [~] Score workflow and dry-run code added; Actions secret configured and
+   Week 1 read-only ESPN sync passed (9/9). Complete full-season read-only
+   reconciliation and then verify a controlled metadata write before launch.
 9. [~] Initial rollback-only database gameplay QA and one-step signup mock
    passed. Continue full matrix, including real Auth signup and direct API/RLS
    checks. Do not open registration to the public for those tests.

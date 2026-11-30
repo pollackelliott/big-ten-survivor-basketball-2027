@@ -14,6 +14,8 @@ ESPN is used only to:
   - mark games final and set winner
 
 Because scheduled_date is already exact, ESPN matching searches that date only.
+For the February 5 Michigan State at Illinois game, the commissioner-confirmed
+workbook and both schools' official schedules overrule ESPN's reversed listing.
 """
 
 from __future__ import annotations
@@ -196,6 +198,31 @@ def match_game(game: dict, events: dict[date, list[dict]]) -> dict | None:
 
     event = next(iter(matches.values()))
     if event["away"] != game["away"] or event["home"] != game["home"]:
+        # February 5 is the one verified source discrepancy: the schedule grid
+        # and both school athletics sites say Michigan State AT Illinois, while
+        # ESPN currently reverses the venue. Keep the canonical orientation and
+        # transpose the score fields to the canonical away/home columns. This
+        # exception must never apply to any other matchup or date.
+        if (
+            game["week"] == 6
+            and game["scheduled_date"] == "2027-02-05"
+            and game["away"] == "Michigan State"
+            and game["home"] == "Illinois"
+            and event["away"] == "Illinois"
+            and event["home"] == "Michigan State"
+        ):
+            print(
+                "WARNING: ESPN reverses February 5 Michigan State @ Illinois; "
+                "using verified school schedules and transposing scores.",
+                file=sys.stderr,
+            )
+            return {
+                **event,
+                "away": game["away"],
+                "home": game["home"],
+                "away_score": event["home_score"],
+                "home_score": event["away_score"],
+            }
         raise RuntimeError(
             f"Home/away mismatch for Week {game['week']} {game['slot']}: "
             f"schedule={game['away']} @ {game['home']}; "

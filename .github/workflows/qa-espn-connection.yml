@@ -1,4 +1,4 @@
-# Temporary, build-branch-only smoke test of the stored Actions secret.
+# Temporary, build-branch-only full-season rerun after verified venue normalization.
 # Never writes scores: --dry-run blocks every Supabase PATCH.
 name: QA Big Ten ESPN Connection (Read Only)
 

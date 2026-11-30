@@ -23,22 +23,7 @@ class ScoreSyncTests(unittest.TestCase):
     def test_match_requires_same_home_and_away(self):
         game = {
             "week": 6, "slot": "weekend", "scheduled_date": "2027-02-05",
-            "away": "Illinois", "home": "Michigan State",
-        }
-        events = {
-            date(2027, 2, 5): [{
-                "event_id": "1", "away": "Illinois", "home": "Michigan State",
-                "tipoff_at": "2027-02-06T01:00:00Z",
-                "away_score": None, "home_score": None,
-                "is_final": False, "winner": None,
-            }]
-        }
-        self.assertEqual(score_sync.match_game(game, events)["event_id"], "1")
-
-    def test_home_away_disagreement_is_rejected(self):
-        game = {
-            "week": 6, "slot": "weekend", "scheduled_date": "2027-02-05",
-            "away": "Illinois", "home": "Michigan State",
+            "away": "Michigan State", "home": "Illinois",
         }
         events = {
             date(2027, 2, 5): [{
@@ -48,8 +33,45 @@ class ScoreSyncTests(unittest.TestCase):
                 "is_final": False, "winner": None,
             }]
         }
+        self.assertEqual(score_sync.match_game(game, events)["event_id"], "1")
+
+    def test_home_away_disagreement_is_rejected(self):
+        game = {
+            "week": 2, "slot": "midweek", "scheduled_date": "2027-01-05",
+            "away": "Purdue", "home": "Illinois",
+        }
+        events = {
+            date(2027, 1, 5): [{
+                "event_id": "1", "away": "Illinois", "home": "Purdue",
+                "tipoff_at": "2027-01-06T01:00:00Z",
+                "away_score": None, "home_score": None,
+                "is_final": False, "winner": None,
+            }]
+        }
         with self.assertRaises(RuntimeError):
             score_sync.match_game(game, events)
+
+    def test_approved_illinois_msu_reversal_transposes_scores(self):
+        game = {
+            "week": 6, "slot": "weekend", "scheduled_date": "2027-02-05",
+            "away": "Michigan State", "home": "Illinois",
+        }
+        events = {
+            date(2027, 2, 5): [{
+                "event_id": "espn-event", "away": "Illinois", "home": "Michigan State",
+                "tipoff_at": "2027-02-06T01:00:00Z",
+                "away_score": 85, "home_score": 74,
+                "is_final": True, "winner": "Illinois",
+            }]
+        }
+        result = score_sync.match_game(game, events)
+        self.assertEqual(result["away"], "Michigan State")
+        self.assertEqual(result["home"], "Illinois")
+        self.assertEqual(result["away_score"], 74)
+        self.assertEqual(result["home_score"], 85)
+        self.assertEqual(result["winner"], "Illinois")
+        # The ESPN event object must remain unchanged for any other consumers.
+        self.assertEqual(events[date(2027, 2, 5)][0]["away_score"], 85)
 
     def test_dry_run_never_writes_a_game(self):
         game = {
