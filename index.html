@@ -431,8 +431,12 @@ function wireSignupForm(){
       // Never imply a Week 1 pick was submitted if Auth did not return a session.
       if(!r.data.session){throw new Error('Signup did not return an active session, so your Week 1 pick was not saved. Please contact the commissioner before trying again.');}
       IDENTITY={id:r.data.user.id,email:email};
-      const p=await sb.rpc('submit_pick',{p_week:1,p_team:team});if(p.error)throw p.error;
-      msg.innerHTML='<div class="msg ok-msg">Welcome, '+esc(name)+'! Your Week 1 pick is in.</div>';await refreshAll();
+      const p=await sb.rpc('submit_pick',{p_week:1,p_team:team});
+      if(p.error)throw new Error('Your account was created and you are signed in, but your Week 1 pick was not saved: '+(p.error.message||p.error)+'. Reload the page and submit your pick from My Pick before the lock.');
+      msg.innerHTML='<div class="msg ok-msg">Welcome, '+esc(name)+'! Your Week 1 pick is in.</div>';
+      // A refresh failure must not turn an already-saved pick into a signup error.
+      try{await refreshAll();}
+      catch(refreshErr){msg.innerHTML='<div class="msg ok-msg">Your account and Week 1 pick were saved. Reload the page to view them.</div>';}
     }catch(err){msg.innerHTML='<div class="msg error-msg">'+esc(err.message||err)+'</div>';}
     finally{btn.disabled=false;}
   });
