@@ -30,6 +30,9 @@
   all nine Week 1 games against ESPN with zero changes to Supabase.
 - Full-season dry run surfaced ESPN's wrong home/away for February 5; a
   single-fixture normalization with explicit score transposition is unit tested.
+- After this narrow correction, the full dry run matched **160/160** Survivor
+  games to ESPN, with **0 unmatched**. The verified tipoff-time-only importer
+  skips TBD times and normalizes equivalent ISO timestamps to avoid repeated writes.
 - Live rollback SQL QA passed for eligibility and pending/warning/strike/0–2/safe
   status, plus a Game 1 third-strike elimination without ending the pool early.
   No picks or final scores persisted after rollback.

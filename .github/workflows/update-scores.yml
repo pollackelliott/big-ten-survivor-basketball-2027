@@ -22,6 +22,11 @@ on:
         required: false
         type: boolean
         default: true
+      times_only:
+        description: "Update known tipoff times only; never touch results"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +56,7 @@ jobs:
           INPUT_WEEK: ${{ inputs.week }}
           INPUT_ALL: ${{ inputs.all_games }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_TIMES_ONLY: ${{ inputs.times_only }}
         shell: bash
         run: |
           set -euo pipefail
@@ -78,5 +84,8 @@ jobs:
           fi
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             args+=(--dry-run)
+          fi
+          if [ "$INPUT_TIMES_ONLY" = "true" ]; then
+            args+=(--times-only)
           fi
           python scripts/update_scores.py "${args[@]}"

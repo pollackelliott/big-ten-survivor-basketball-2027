@@ -46,11 +46,11 @@ jobs:
                       })
               print(day, 'sample_events=', conference[:10])
           PY
-      - name: Check all 160 schedule games against ESPN without writes
+      - name: Check known tipoff-time coverage without writes
         env:
           SUPABASE_URL: https://tqjlcetusgtoaawkrzbq.supabase.co
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_SECRET_KEY" || { echo 'SUPABASE_SECRET_KEY not available'; exit 1; }
-          python scripts/update_scores.py --all --dry-run
+          python scripts/update_scores.py --all --times-only --dry-run

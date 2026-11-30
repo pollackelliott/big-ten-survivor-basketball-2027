@@ -115,6 +115,11 @@ def parse_event(event: dict) -> dict:
     away = next(row for row in competitors if row["homeAway"] == "away")
     status = competition.get("status") or event.get("status") or {}
     status_type = status.get("type") or {}
+    time_unknown = (
+        bool(event.get("timeTBD"))
+        or bool(competition.get("timeTBD"))
+        or "TBD" in str(status_type.get("detail") or "").upper()
+    )
 
     def team_name(row: dict) -> str:
         team = row["team"]
@@ -146,7 +151,7 @@ def parse_event(event: dict) -> dict:
         "event_id": event.get("id"),
         "away": away_name,
         "home": home_name,
-        "tipoff_at": event.get("date"),
+        "tipoff_at": None if time_unknown else event.get("date"),
         "away_score": away_score,
         "home_score": home_score,
         "is_final": completed,
@@ -258,17 +263,46 @@ def relevant_games(week: int | None, all_games: bool) -> list[dict]:
     ]
 
 
-def sync_game(game: dict, event: dict, dry_run: bool = False) -> bool:
-    payload = {
-        "tipoff_at": event["tipoff_at"],
-        "away_score": event["away_score"],
-        "home_score": event["home_score"],
-        "winner": event["winner"],
-        "is_final": event["is_final"],
-        "updated_at": datetime.now(CHICAGO).isoformat(),
-    }
+def same_field(key: str, stored: object, incoming: object) -> bool:
+    if key == "tipoff_at" and stored and incoming:
+        # PostgREST and ESPN format the same instant differently (e.g.
+        # +00:00 vs Z, or seconds included vs omitted). Avoid a pointless
+        # database UPDATE on every 30-minute sync.
+        try:
+            a = datetime.fromisoformat(str(stored).replace("Z", "+00:00"))
+            b = datetime.fromisoformat(str(incoming).replace("Z", "+00:00"))
+            return a == b
+        except ValueError:
+            pass
+    return stored == incoming
 
-    changed = any(game.get(key) != value for key, value in payload.items() if key != "updated_at")
+
+def sync_game(
+    game: dict, event: dict, dry_run: bool = False, times_only: bool = False
+) -> bool:
+    if times_only:
+        # A preseason metadata pass must not write scores or result states.
+        if not event.get("tipoff_at"):
+            return False
+        payload = {
+            "tipoff_at": event["tipoff_at"],
+            "updated_at": datetime.now(CHICAGO).isoformat(),
+        }
+    else:
+        payload = {
+            "tipoff_at": event["tipoff_at"] if event.get("tipoff_at") else game.get("tipoff_at"),
+            "away_score": event["away_score"],
+            "home_score": event["home_score"],
+            "winner": event["winner"],
+            "is_final": event["is_final"],
+            "updated_at": datetime.now(CHICAGO).isoformat(),
+        }
+
+    changed = any(
+        not same_field(key, game.get(key), value)
+        for key, value in payload.items()
+        if key != "updated_at"
+    )
     if not changed:
         return False
 
@@ -280,7 +314,8 @@ def sync_game(game: dict, event: dict, dry_run: bool = False) -> bool:
     if dry_run:
         print(
             f"DRY RUN: would update W{game['week']} "
-            f"{game['away']} @ {game['home']} (final={event['is_final']})"
+            f"{game['away']} @ {game['home']} "
+            f"({'tipoff only' if times_only else 'final='+str(event['is_final'])})"
         )
         return True
 
@@ -300,6 +335,11 @@ def main() -> None:
         "--dry-run",
         action="store_true",
         help="Check ESPN matches and proposed changes without updating Supabase.",
+    )
+    parser.add_argument(
+        "--times-only",
+        action="store_true",
+        help="Update known tipoff times without touching scores or game final states.",
     )
     args = parser.parse_args()
 
@@ -329,7 +369,7 @@ def main() -> None:
             continue
 
         matched += 1
-        if sync_game(game, event, dry_run=args.dry_run):
+        if sync_game(game, event, dry_run=args.dry_run, times_only=args.times_only):
             changed += 1
             if not args.dry_run:
                 print(

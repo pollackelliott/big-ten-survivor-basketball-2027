@@ -73,6 +73,56 @@ class ScoreSyncTests(unittest.TestCase):
         # The ESPN event object must remain unchanged for any other consumers.
         self.assertEqual(events[date(2027, 2, 5)][0]["away_score"], 85)
 
+    def test_tbd_tipoff_is_not_treated_as_real_time(self):
+        event = {
+            "id": "tbd-test", "date": "2027-02-05T00:00:00Z",
+            "competitions": [{
+                "timeTBD": True,
+                "competitors": [
+                    {"homeAway": "home", "team": {"location": "Illinois"}},
+                    {"homeAway": "away", "team": {"location": "Michigan State"}},
+                ],
+                "status": {"type": {"completed": False, "detail": "Time TBD"}},
+            }],
+        }
+        self.assertIsNone(score_sync.parse_event(event)["tipoff_at"])
+
+    def test_times_only_never_changes_scores_or_final_flags(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": 78, "home_score": 71,
+            "winner": "Illinois", "is_final": True,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertTrue(score_sync.sync_game(game, event, times_only=True))
+            payload = patch_game.call_args.args[1]
+            self.assertEqual(set(payload), {"tipoff_at", "updated_at"})
+            self.assertEqual(payload["tipoff_at"], "2027-01-06T00:00:00Z")
+
+        event["tipoff_at"] = None
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertFalse(score_sync.sync_game(game, event, times_only=True))
+            patch_game.assert_not_called()
+
+    def test_same_tipoff_in_different_iso_formats_is_not_updated(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": "2027-01-06T00:00:00+00:00", "away_score": None,
+            "home_score": None, "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00Z", "away_score": None,
+            "home_score": None, "winner": None, "is_final": False,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertFalse(score_sync.sync_game(game, event, times_only=True))
+            patch_game.assert_not_called()
+
     def test_dry_run_never_writes_a_game(self):
         game = {
             "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
