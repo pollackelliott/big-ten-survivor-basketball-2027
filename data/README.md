@@ -10,7 +10,9 @@
 2. Big Ten Conference official 2026-27 conference schedule:
    - https://bigten.org/news/2026/9/17/big-ten-announces-2026-27-mens-basketball-conference-schedule.aspx
    - Supplies exact calendar dates.
-3. Commissioner-confirmed workbook orientation is authoritative for matchup home/away where a source discrepancy exists.
+3. Commissioner-confirmed workbook orientation is authoritative for matchup home/away where a source discrepancy exists. For February 5, both teams' live athletics schedules independently confirm Michigan State **at Illinois**, despite the original conference announcement reversing the fixture:
+   - https://fightingillini.com/game-center/29614
+   - https://msuspartans.com/sports/mbball/schedule
 
 Only Survivor Weeks 1-10 are stored in application data.
 
