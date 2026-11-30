@@ -22,6 +22,30 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests==2.32.3
+      - name: Inspect whether ESPN dates are firm or TBD
+        run: |
+          python - <<'PY'
+          import requests
+          for day in ('20270102', '20270205', '20270307'):
+              url = 'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard'
+              result = requests.get(url, params={'dates':day,'groups':50,'limit':500},timeout=30)
+              result.raise_for_status()
+              events = result.json().get('events', [])
+              conference = []
+              for event in events:
+                  competition = event['competitions'][0]
+                  teams = [c['team'].get('location') for c in competition['competitors']]
+                  if any(t in ('Illinois','Michigan State','Northwestern','Wisconsin') for t in teams):
+                      conference.append({
+                          'teams': teams,
+                          'event_date': event.get('date'),
+                          'event_timeTBD': event.get('timeTBD'),
+                          'competition_timeTBD': competition.get('timeTBD'),
+                          'competition_date': competition.get('date'),
+                          'status_detail': (competition.get('status') or {}).get('type',{}).get('detail'),
+                      })
+              print(day, 'sample_events=', conference[:10])
+          PY
       - name: Check all 160 schedule games against ESPN without writes
         env:
           SUPABASE_URL: https://tqjlcetusgtoaawkrzbq.supabase.co
