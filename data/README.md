@@ -9,7 +9,8 @@
    - Supplies the Survivor week structure and intended matchup grid.
 2. Big Ten Conference official 2026-27 conference schedule:
    - https://bigten.org/news/2026/9/17/big-ten-announces-2026-27-mens-basketball-conference-schedule.aspx
-   - Supplies exact calendar dates and official home/away orientation.
+   - Supplies exact calendar dates.
+3. Commissioner-confirmed workbook orientation is authoritative for matchup home/away where a source discrepancy exists.
 
 Only Survivor Weeks 1-10 are stored in application data.
 
@@ -22,6 +23,6 @@ Only Survivor Weeks 1-10 are stored in application data.
 - Every 2027 eligible Weeks 2-10 team has exactly one MIDWEEK and one WEEKEND game.
 - MIDWEEK = Monday-Thursday.
 - WEEKEND = Friday-Sunday.
-- One source discrepancy was found and explicitly resolved: the workbook reverses Illinois/Michigan State in Week 6; the official Big Ten schedule lists **Illinois at Michigan State** on February 5, 2027.
+- Week 6 Michigan State at Illinois is stored as **Michigan State at Illinois** on February 5, 2027, matching the commissioner-confirmed workbook orientation.
 
 The application should never infer eligibility from bucket membership. Eligibility is based on the number of scheduled games in the Survivor week.
