@@ -421,15 +421,20 @@ function loginFormHTML(){
 function wireSignupForm(){
   const btn=document.getElementById('signupBtn');
   if(btn)btn.addEventListener('click',async function(){
+    if(btn.disabled)return;
     const name=document.getElementById('suName').value.trim(),email=document.getElementById('suEmail').value.trim(),password=document.getElementById('suPassword').value,fan=document.getElementById('suFanOf').value,team=document.getElementById('suTeam').value,msg=document.getElementById('signupMsg');
     if(!name||!email||!password||!team){msg.innerHTML='<div class="msg error-msg">Name, email, password, and a Week 1 pick are required.</div>';return;}
+    btn.disabled=true;
     try{
       const r=await sb.auth.signUp({email:email,password:password,options:{data:{name:name,fan_of:fan||''}}});if(r.error)throw r.error;
-      if(!r.data.session){msg.innerHTML='<div class="msg ok-msg">Check your email to confirm your account, then log in and submit your Week 1 pick before the deadline. Your pick is not saved yet.</div>';return;}
+      // Single-step enrollment requires the project's Confirm email setting OFF.
+      // Never imply a Week 1 pick was submitted if Auth did not return a session.
+      if(!r.data.session){throw new Error('Signup did not return an active session, so your Week 1 pick was not saved. Please contact the commissioner before trying again.');}
       IDENTITY={id:r.data.user.id,email:email};
       const p=await sb.rpc('submit_pick',{p_week:1,p_team:team});if(p.error)throw p.error;
       msg.innerHTML='<div class="msg ok-msg">Welcome, '+esc(name)+'! Your Week 1 pick is in.</div>';await refreshAll();
     }catch(err){msg.innerHTML='<div class="msg error-msg">'+esc(err.message||err)+'</div>';}
+    finally{btn.disabled=false;}
   });
   wireLoginForm();
 }

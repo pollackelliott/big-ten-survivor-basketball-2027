@@ -90,4 +90,68 @@ assert.ok(appConfig.supabasePublishableKey.startsWith('sb_publishable_'));
 assert.ok(!config.includes('sb_secret_'));
 assert.ok(!config.includes('service_role'));
 
-console.log(`Frontend contract passed: 160 games, 18 teams, ${eligible} eligible team-weeks, ${miniByes} mini-byes, Big Ten theme and browser-safe key.`);
+async function testSingleStepSignup() {
+  const fields = {
+    suName: { value: 'Test Player' },
+    suEmail: { value: 'test@example.invalid' },
+    suPassword: { value: 'test-only-password' },
+    suFanOf: { value: 'Northwestern' },
+    suTeam: { value: 'Illinois' },
+    signupMsg: { innerHTML: '' },
+  };
+  let onClick;
+  let authCount = 0;
+  let pickCount = 0;
+  let refreshCount = 0;
+  const button = {
+    disabled: false,
+    addEventListener(event, callback) {
+      assert.equal(event, 'click');
+      onClick = callback;
+    },
+  };
+  fields.signupBtn = button;
+  const signupSandbox = {
+    document: { getElementById: id => fields[id] },
+    sb: {
+      auth: { async signUp(payload) {
+        authCount++;
+        assert.equal(payload.email, 'test@example.invalid');
+        assert.equal(payload.options.data.name, 'Test Player');
+        assert.equal(payload.options.data.fan_of, 'Northwestern');
+        return { data: { session: { access_token: 'test' }, user: { id: 'test-user' } } };
+      } },
+      async rpc(name, payload) {
+        assert.equal(name, 'submit_pick');
+        assert.equal(payload.p_week, 1);
+        assert.equal(payload.p_team, 'Illinois');
+        pickCount++;
+        return { error: null };
+      },
+    },
+    esc: value => value,
+    refreshAll: async () => { refreshCount++; },
+    wireLoginForm: () => {},
+    IDENTITY: null,
+  };
+  vm.createContext(signupSandbox);
+  vm.runInContext(getFunction('wireSignupForm', 'wireLoginForm'), signupSandbox);
+  signupSandbox.wireSignupForm();
+  await onClick();
+  assert.equal(authCount, 1);
+  assert.equal(pickCount, 1);
+  assert.equal(refreshCount, 1);
+  assert.equal(signupSandbox.IDENTITY.id, 'test-user');
+  assert.ok(fields.signupMsg.innerHTML.includes('Week 1 pick is in'));
+
+  // A misconfigured confirmation-required project must never claim pick success.
+  signupSandbox.sb.auth.signUp = async () => ({ data: { session: null, user: { id: 'test-user-2' } } });
+  fields.signupMsg.innerHTML = '';
+  await onClick();
+  assert.equal(pickCount, 1);
+  assert.ok(fields.signupMsg.innerHTML.includes('pick was not saved'));
+}
+
+testSingleStepSignup().then(() => {
+  console.log(`Frontend contract passed: 160 games, 18 teams, ${eligible} eligible team-weeks, ${miniByes} mini-byes, Big Ten theme, safe key, and one-step signup.`);
+}).catch(err => { console.error(err); process.exitCode = 1; });

@@ -21,4 +21,6 @@ The root `index.html` is the working Big Ten basketball interface. It uses the f
 - One-game teams show as mini-byes in the weekly popup, while their game remains in the schedule.
 - Commissioner UI includes weekly open/lock settings, pick edits/deletions, and result corrections.
 
-Run the frontend and data contract checks with `node scripts/validate_frontend.js`. The live user-facing signup and results workflows are **not** enabled for public use yet. Auth email confirmation is still on and requires an intentional launch decision to preserve the one-step signup/pick experience.
+Run the frontend and data contract checks with `node scripts/validate_frontend.js`. The test simulates the full **single-action signup plus Week 1 pick** sequence. Public registration and Week 1 are **not** enabled yet. Per commissioner direction, Supabase **Confirm email must be disabled before opening signups** so the signup call returns an active session and the pick saves immediately; it is currently still enabled while the site remains closed.
+
+The ESPN updater in `scripts/update_scores.py` supports `--dry-run`, and the GitHub Actions workflow in `.github/workflows/update-scores.yml` schedules Tuesday–Sunday game windows once that workflow is on `main`. It requires the GitHub Actions secret `SUPABASE_SECRET_KEY`. Never commit that secret to this repository or add it to `app-config.js`.

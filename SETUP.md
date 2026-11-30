@@ -20,6 +20,14 @@
 - Frontend local contract test passes for 160 games, 18 teams, and all mini-byes;
   a read-only local browser preview verified grid, weekly popups, rules, and closed signup
 - No production Pages deployment has occurred
+- Commissioner has confirmed one-step signup + Week 1 pick (same action as SEC).
+  The frontend regression test covers this. Before launch, **disable Confirm email**
+  in Supabase Auth; it is still ON during the closed QA stage.
+- Score workflow prepared for Tuesday–Sunday (including late Sunday) with a
+  manual read-only `dry_run` option; it cannot run automatically from the build branch.
+- Live rollback SQL QA passed for eligibility and pending/warning/strike/0–2/safe
+  status, plus a Game 1 third-strike elimination without ending the pool early.
+  No picks or final scores persisted after rollback.
 
 ## Intended production infrastructure
 
@@ -27,9 +35,10 @@
 - Supabase project name: `Big Ten Survivor - Basketball 2027`
 - Supabase organization: existing `Big Ten Survivor` organization
 - Plan: Free
-- Auth: email/password; email confirmation currently enabled (revisit before launch)
+- Auth: email/password; switch Confirm email OFF before public signups to support
+  a true single-step signup plus immediate Week 1 pick
 - Browser: publishable key only
-- GitHub Actions: secret key only
+- GitHub Actions: secret key only; `SUPABASE_SECRET_KEY` still needs configuring
 
 ## Build sequence
 
@@ -42,6 +51,10 @@
 6. [x] Add browser publishable configuration (public key only).
 7. [x] Implement and locally preview the initial UI using Big Ten Football theme
    + SEC Basketball functionality. Continue end-to-end Auth/UI QA before launch.
-8. Add score automation secret and test ESPN sync.
-9. Run rollback gameplay QA + real Auth QA.
+8. [~] Score workflow and dry-run code added. Still need to create the GitHub
+   Actions secret `SUPABASE_SECRET_KEY` (not shared in chat), test read-only
+   ESPN sync, and then verify a controlled write.
+9. [~] Initial rollback-only database gameplay QA and one-step signup mock
+   passed. Continue full matrix, including real Auth signup and direct API/RLS
+   checks. Do not open registration to the public for those tests.
 10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.

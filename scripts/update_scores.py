@@ -231,7 +231,7 @@ def relevant_games(week: int | None, all_games: bool) -> list[dict]:
     ]
 
 
-def sync_game(game: dict, event: dict) -> bool:
+def sync_game(game: dict, event: dict, dry_run: bool = False) -> bool:
     payload = {
         "tipoff_at": event["tipoff_at"],
         "away_score": event["away_score"],
@@ -250,6 +250,13 @@ def sync_game(game: dict, event: dict) -> bool:
             f"ESPN marked {game['away']} @ {game['home']} final without a non-tied winner"
         )
 
+    if dry_run:
+        print(
+            f"DRY RUN: would update W{game['week']} "
+            f"{game['away']} @ {game['home']} (final={event['is_final']})"
+        )
+        return True
+
     supabase_patch_game(game["id"], payload)
     return True
 
@@ -261,6 +268,11 @@ def main() -> None:
         "--all",
         action="store_true",
         help="Inspect every scheduled game instead of the current date window.",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Check ESPN matches and proposed changes without updating Supabase.",
     )
     args = parser.parse_args()
 
@@ -290,17 +302,18 @@ def main() -> None:
             continue
 
         matched += 1
-        if sync_game(game, event):
+        if sync_game(game, event, dry_run=args.dry_run):
             changed += 1
-            print(
-                f"Updated W{game['week']} {game['slot']}: "
-                f"{game['away']} @ {game['home']} "
-                f"(final={event['is_final']})"
-            )
+            if not args.dry_run:
+                print(
+                    f"Updated W{game['week']} {game['slot']}: "
+                    f"{game['away']} @ {game['home']} "
+                    f"(final={event['is_final']})"
+                )
 
     print(
         f"Checked {len(games)} game(s); matched {matched}; "
-        f"updated {changed}; unmatched {len(missing)}."
+        f"{'would update' if args.dry_run else 'updated'} {changed}; unmatched {len(missing)}."
     )
 
     if missing:

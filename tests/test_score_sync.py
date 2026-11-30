@@ -2,6 +2,7 @@ import importlib.util
 from datetime import date
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 
 SPEC = importlib.util.spec_from_file_location(
@@ -49,6 +50,54 @@ class ScoreSyncTests(unittest.TestCase):
         }
         with self.assertRaises(RuntimeError):
             score_sync.match_game(game, events)
+
+    def test_dry_run_never_writes_a_game(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertTrue(score_sync.sync_game(game, event, dry_run=True))
+            patch_game.assert_not_called()
+
+    def test_non_final_to_final_update_writes_once(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": 78, "home_score": 71,
+            "winner": "Illinois", "is_final": True,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertTrue(score_sync.sync_game(game, event))
+            patch_game.assert_called_once()
+            self.assertEqual(patch_game.call_args.args[0], 42)
+            self.assertEqual(patch_game.call_args.args[1]["winner"], "Illinois")
+
+    def test_rejects_final_tie_before_write(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": 71, "home_score": 71,
+            "winner": None, "is_final": True,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            with self.assertRaises(RuntimeError):
+                score_sync.sync_game(game, event)
+            patch_game.assert_not_called()
 
 
 if __name__ == "__main__":
