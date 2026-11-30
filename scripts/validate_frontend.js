@@ -150,6 +150,23 @@ async function testSingleStepSignup() {
   await onClick();
   assert.equal(pickCount, 1);
   assert.ok(fields.signupMsg.innerHTML.includes('pick was not saved'));
+
+  // A signed-in new player must receive specific recovery advice if pick RPC fails.
+  signupSandbox.sb.auth.signUp = async () => ({ data: { session: { access_token: 'test' }, user: { id: 'test-user-3' } } });
+  signupSandbox.sb.rpc = async () => ({ error: { message: 'picks are not open for that week' } });
+  fields.signupMsg.innerHTML = '';
+  await onClick();
+  assert.ok(fields.signupMsg.innerHTML.includes('account was created'));
+  assert.ok(fields.signupMsg.innerHTML.includes('submit your pick from My Pick'));
+  assert.ok(!fields.signupMsg.innerHTML.includes('Week 1 pick is in'));
+
+  // Once the backend has accepted the pick, a display refresh error is not a lost pick.
+  signupSandbox.sb.rpc = async () => ({ error: null });
+  signupSandbox.refreshAll = async () => { throw new Error('temporary network error'); };
+  fields.signupMsg.innerHTML = '';
+  await onClick();
+  assert.ok(fields.signupMsg.innerHTML.includes('pick were saved'));
+  assert.ok(fields.signupMsg.innerHTML.includes('Reload the page'));
 }
 
 testSingleStepSignup().then(() => {
