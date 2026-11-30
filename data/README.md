@@ -35,3 +35,18 @@ Only Survivor Weeks 1-10 are stored in application data.
 - Week 6 Michigan State at Illinois is stored as **Michigan State at Illinois** on February 5, 2027, matching the commissioner-confirmed workbook orientation.
 
 The application should never infer eligibility from bucket membership. Eligibility is based on the number of scheduled games in the Survivor week.
+
+## ESPN tipoff hydration — November 30, 2026
+
+The automated metadata-only pass matched all **160/160** survivor games to ESPN,
+then imported **155** firm tipoff times. Five games had ESPN TBD times and
+correctly kept `tipoff_at = NULL`:
+
+- Jan 30 — Ohio State at Michigan
+- Jan 30 — Purdue at Michigan State
+- Feb 6 — Indiana at Nebraska
+- Feb 6 — Iowa at UCLA
+- Feb 6 — Michigan at Wisconsin
+
+Future score automation will fill those times if ESPN publishes them. No score,
+winner, or final-state fields were changed by the metadata-only pass.
