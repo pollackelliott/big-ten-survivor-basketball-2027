@@ -1,0 +1,14 @@
+{
+  "year": 2027,
+  "conference": "Big Ten",
+  "sport": "basketball",
+  "weeks": 10,
+  "week1_lock_central": "2027-01-02T10:59:00-06:00",
+  "default_week_open_central": "Monday 05:00",
+  "default_week_lock_central": "Tuesday 16:59",
+  "slot_labels": {
+    "midweek": "MIDWEEK",
+    "weekend": "WEEKEND"
+  },
+  "signup_open": false
+}
