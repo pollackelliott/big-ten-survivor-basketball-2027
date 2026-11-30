@@ -28,6 +28,14 @@
 - Live rollback SQL QA passed for eligibility and pending/warning/strike/0–2/safe
   status, plus a Game 1 third-strike elimination without ending the pool early.
   No picks or final scores persisted after rollback.
+- Additional live rollback QA passed: missed pick at lock, lone survivor after
+  completed Week 1, authenticated Week 1 `submit_pick` + `get_my_picks`, and
+  commissioner result correction. In each case picks/results returned to zero;
+  Week 1 remained closed.
+- Security inspection: RLS is enabled for all five public tables; direct player,
+  pick, and admin table access is not granted to browser roles. Supabase's
+  security advisor flags intentional controlled security-definer RPCs and the
+  account-level leaked-password protection setting for launch review.
 
 ## Intended production infrastructure
 
