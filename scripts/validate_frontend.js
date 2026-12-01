@@ -169,6 +169,109 @@ async function testSingleStepSignup() {
   assert.ok(fields.signupMsg.innerHTML.includes('Reload the page'));
 }
 
-testSingleStepSignup().then(() => {
-  console.log(`Frontend contract passed: 160 games, 18 teams, ${eligible} eligible team-weeks, ${miniByes} mini-byes, Big Ten theme, safe key, and one-step signup.`);
+async function testPasswordRecovery() {
+  const handlers = {};
+  const clickable = id => ({
+    style: { display: '' },
+    addEventListener(event, callback) {
+      assert.equal(event, 'click');
+      handlers[id] = callback;
+    },
+  });
+  const fields = {
+    loginBtn: clickable('login'),
+    logEmail: { value: 'qa@example.invalid' },
+    logPassword: { value: 'old-password' },
+    loginMsg: { innerHTML: '' },
+    forgotLink: clickable('forgot-link'),
+    forgotPanel: { style: { display: 'none' } },
+    forgotBtn: clickable('forgot-submit'),
+    forgotEmail: { value: 'qa@example.invalid' },
+    forgotMsg: { innerHTML: '' },
+  };
+  let resetRequest;
+  let loggedIn = false;
+  let refreshed = 0;
+  const recoverySandbox = {
+    document: { getElementById: id => fields[id] },
+    location: {
+      origin: 'https://pollackelliott.github.io',
+      pathname: '/big-ten-survivor-basketball-2027/',
+    },
+    sb: {
+      auth: {
+        async signInWithPassword(payload) {
+          assert.equal(payload.email, 'qa@example.invalid');
+          assert.equal(payload.password, 'old-password');
+          loggedIn = true;
+          return { error: null };
+        },
+        async resetPasswordForEmail(email, options) {
+          resetRequest = { email, options };
+          return { error: null };
+        },
+      },
+    },
+    refreshAll: async () => { refreshed++; },
+    esc: value => value,
+  };
+  vm.createContext(recoverySandbox);
+  vm.runInContext(getFunction('wireLoginForm', 'wireLogoutLink'), recoverySandbox);
+  recoverySandbox.wireLoginForm();
+  handlers['forgot-link']();
+  assert.equal(fields.forgotPanel.style.display, 'block');
+  assert.equal(fields.forgotLink.style.display, 'none');
+  await handlers['forgot-submit']();
+  assert.equal(resetRequest.email, 'qa@example.invalid');
+  assert.equal(resetRequest.options.redirectTo,
+    'https://pollackelliott.github.io/big-ten-survivor-basketball-2027/');
+  assert.ok(fields.forgotMsg.innerHTML.includes('Check your email'));
+  await handlers.login();
+  assert.ok(loggedIn);
+  assert.equal(refreshed, 1);
+
+  const passwordHandlers = {};
+  const passwordFields = {
+    myPickPanel: { innerHTML: '' },
+    setNewPasswordBtn: {
+      addEventListener(event, callback) {
+        assert.equal(event, 'click');
+        passwordHandlers.submit = callback;
+      },
+    },
+    newPassword: { value: 'new-password' },
+    resetMsg: { innerHTML: '' },
+  };
+  let tabClicked = 0;
+  let passwordUpdated;
+  let resetRefresh = 0;
+  const panelSandbox = {
+    document: {
+      querySelector: selector => {
+        assert.equal(selector, '.tab[data-tab="mypick"]');
+        return { click: () => { tabClicked++; } };
+      },
+      getElementById: id => passwordFields[id],
+    },
+    sb: { auth: { async updateUser(payload) {
+      passwordUpdated = payload.password;
+      return { error: null };
+    } } },
+    refreshAll: async () => { resetRefresh++; },
+    PASSWORD_RECOVERY_ACTIVE: true,
+    esc: value => value,
+  };
+  vm.createContext(panelSandbox);
+  vm.runInContext(getFunction('showPasswordResetPanel', 'showSheet'), panelSandbox);
+  panelSandbox.showPasswordResetPanel();
+  assert.equal(tabClicked, 1);
+  assert.ok(passwordFields.myPickPanel.innerHTML.includes('Set a New Password'));
+  await passwordHandlers.submit();
+  assert.equal(passwordUpdated, 'new-password');
+  assert.equal(panelSandbox.PASSWORD_RECOVERY_ACTIVE, false);
+  assert.equal(resetRefresh, 1);
+}
+
+Promise.all([testSingleStepSignup(), testPasswordRecovery()]).then(() => {
+  console.log(`Frontend contract passed: 160 games, 18 teams, ${eligible} eligible team-weeks, ${miniByes} mini-byes, Big Ten theme, safe key, signup, and password recovery.`);
 }).catch(err => { console.error(err); process.exitCode = 1; });

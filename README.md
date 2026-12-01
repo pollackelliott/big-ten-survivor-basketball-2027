@@ -29,4 +29,12 @@ and player profile afterward. It requires `SUPABASE_SECRET_KEY` and refuses to
 run if Week 1 is open. It does **not** enable public signup, alter week windows,
 or submit a pick; that end-to-end step awaits the approved launch QA.
 
+`tests/rollback_live_qa.sql` is a repeatable **SQL-transaction-only** check for
+live Supabase gameplay and commissioner RPCs. It verifies current empty/closed
+preconditions, simulates commissioner JWT identity, exercises writes inside a
+transaction, and then calls `ROLLBACK` explicitly. Run the *entire file as one
+batch* in the trusted SQL connector or SQL Editor; never run fragments that
+omit the rollback. The frontend contract check also simulates password reset
+link routing and password update without sending a real email.
+
 The ESPN updater in `scripts/update_scores.py` supports `--dry-run` and a `--times-only` mode that updates verified tipoffs without changing scores or final flags. The GitHub Actions workflow in `.github/workflows/update-scores.yml` schedules Tuesday–Sunday game windows once that workflow is on `main`. It requires the GitHub Actions secret `SUPABASE_SECRET_KEY`. Never commit that secret to this repository or add it to `app-config.js`.

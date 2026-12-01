@@ -55,6 +55,18 @@
 - Frontend signup tests now also verify that a failed pick after account
   creation gives recovery instructions, and that a display refresh error cannot
   falsely report an already-saved pick as failed.
+- `tests/rollback_live_qa.sql` ran successfully against the live project using
+  a single transaction that explicitly rolls back. It verified actual pick
+  submission, hidden-before-lock and revealed-after-lock board data, own-pick
+  reads, rejected team reuse and Week 6 mini-bye selection, commissioner pick
+  editing/deletion, final-score correction, and lock-time enforcement. An
+  after-test census confirmed **0 picks, 0 finals, and Week 1 closed**.
+- Browser contract tests now cover password recovery email-link routing and
+  the new-password form. A local private browser preview checked the empty
+  picks grid, Week 1 and Week 6 schedule sheets with mini-byes and the
+  commissioner-confirmed Illinois home game, closed signup/login, reset panel,
+  and Rules. **Actual reset-email delivery and the recovery link remain
+  untested** without a designated test inbox.
 - Security inspection: RLS is enabled for all five public tables; direct player,
   pick, and admin table access is not granted to browser roles. Supabase's
   security advisor flags intentional controlled security-definer RPCs and the
@@ -87,8 +99,10 @@
    160/160 ESPN reconciliation and idempotence passed (0 would-update),
    and 155 tipoffs safely hydrated. Exercise an actual result update only in a
    rollback-safe test before launch; scheduled automation stays inactive on build.
-9. [~] Rollback-only gameplay QA, one-step signup mock, and real isolated Auth
+9. [~] Rollback-only gameplay/commissioner QA, one-step signup and password
+   recovery UI mocks, private browser preview, and real isolated Auth
    session/API/RLS checks passed. Still required: a *true public signup* plus
-   successful Week 1 pick under launch settings, and remaining full QA matrix.
+   successful Week 1 pick under launch settings, delivery of a real password
+   reset link, and remaining full QA matrix.
    Do not open registration or Week 1 to the public before commissioner approval.
 10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.
