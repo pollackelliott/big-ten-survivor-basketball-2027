@@ -100,8 +100,12 @@ assert.ok(html.includes('source.cloneNode(true)'));
 assert.ok(html.includes('.full-grid-table table.grid{width:100%;table-layout:fixed'));
 assert.ok(html.includes('body.grid-expanded .wrap{visibility:hidden;}'), 'Full Grid must hide underlying page edges');
 assert.ok(html.includes('background:var(--panel);}\n  body.grid-expanded::before'), 'Immersive mode must use deep navy behind safe-area edges');
-assert.ok(html.includes('grid-action-separator'), 'The Full Grid link stays beside the grid hint');
-assert.ok(html.includes('justify-content:flex-start;flex-wrap:wrap'), 'The grid hint and link must not be pushed to opposite ends');
+assert.ok(!html.includes('grid-action-separator'), 'The grid hint and Full Grid link have no separator');
+assert.ok(html.includes('justify-content:space-between;flex-wrap:nowrap'), 'The grid hint stays left and the Full Grid link goes right');
+assert.ok(html.includes('.grid-actions .grid-hint{margin:0;font-size:10px;color:var(--text);'), 'The grid hint uses white text');
+assert.ok(html.includes('#view-grid{margin-top:-8px;}'), 'The standings sit closer to the navigation tabs');
+assert.ok(!html.includes('full-grid-subtitle'), 'The Full Grid heading has no subtitle');
+assert.ok(!html.includes('full-grid-help'), 'The Full Grid has no bottom help footer');
 assert.ok(!html.includes('fullGridDownload'));
 
 function testFullGridZoomGeometry() {
