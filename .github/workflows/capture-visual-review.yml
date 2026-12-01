@@ -6,6 +6,7 @@ on:
       - build/big-ten-basketball-2027
     paths:
       - .github/workflows/capture-visual-review.yml
+      - scripts/capture_review.js
   workflow_dispatch:
 
 permissions:
