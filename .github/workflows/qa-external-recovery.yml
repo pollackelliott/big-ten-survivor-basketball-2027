@@ -1,0 +1,28 @@
+name: One-shot external recovery email QA
+
+on:
+  push:
+    branches:
+      - build/big-ten-basketball-2027
+    paths:
+      - .github/workflows/qa-external-recovery.yml
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-qa:
+    if: github.repository == 'pollackelliott/big-ten-survivor-basketball-2027'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned HTTP client
+        run: python -m pip install requests==2.32.5
+      - name: Create tagged temporary account and request one reset email
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: python scripts/qa_external_recovery.py
