@@ -99,6 +99,7 @@ assert.ok(html.includes('id="fullGridView"'));
 assert.ok(html.includes('source.cloneNode(true)'));
 assert.ok(html.includes('.full-grid-table table.grid{width:100%;table-layout:fixed'));
 assert.ok(html.includes('body.grid-expanded .wrap{visibility:hidden;}'), 'Full Grid must hide underlying page edges');
+assert.ok(html.includes('background:var(--panel);}\n  body.grid-expanded::before'), 'Immersive mode must use deep navy behind safe-area edges');
 assert.ok(html.includes('grid-action-separator'), 'The Full Grid link stays beside the grid hint');
 assert.ok(html.includes('justify-content:flex-start;flex-wrap:wrap'), 'The grid hint and link must not be pushed to opposite ends');
 assert.ok(!html.includes('fullGridDownload'));

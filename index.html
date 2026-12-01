@@ -65,7 +65,7 @@
   .mini-bye-chip{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px;border:1px solid rgba(255,255,255,.12);}
 
   /* Optional immersive view; the regular grid is intentionally unchanged. */
-  html.grid-expanded,body.grid-expanded{overflow:hidden;height:100%;overscroll-behavior:none;background:var(--bg-2);}
+  html.grid-expanded,body.grid-expanded{overflow:hidden;height:100%;overscroll-behavior:none;background:var(--panel);}
   body.grid-expanded::before,body.grid-expanded .wrap{visibility:hidden;}
   .grid-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding:0 2px;}
   .grid-actions .grid-hint{margin:0;font-size:10px;}
@@ -73,7 +73,7 @@
   .full-grid-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:28px;padding:3px 2px;background:transparent;border:0;border-bottom:1px solid var(--text-dim);border-radius:0;color:var(--text);font:700 10.5px var(--body);cursor:pointer;}
   .full-grid-trigger::after{content:'';position:absolute;inset:-7px -6px;}
   .full-grid-trigger:focus-visible,.full-grid-view button:focus-visible,.full-grid-view input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
-  .full-grid-view{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  .full-grid-view{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--panel);color:var(--text);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
   .full-grid-view[hidden]{display:none;}
   .full-grid-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:var(--panel);border-bottom:1px solid var(--hair);flex:none;}
   .full-grid-heading{font-weight:900;font-size:17px;letter-spacing:.025em;text-transform:uppercase;}
