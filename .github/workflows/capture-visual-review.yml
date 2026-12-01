@@ -1,0 +1,51 @@
+name: Capture Big Ten Basketball Visual Review
+
+on:
+  push:
+    branches:
+      - build/big-ten-basketball-2027
+    paths:
+      - .github/workflows/capture-visual-review.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshot-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install screenshot browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install chromium --with-deps
+
+      - name: Capture build branch only, without signups or writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/bten-review-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          node scripts/capture_review.js
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: big-ten-basketball-visual-review
+          path: review-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
