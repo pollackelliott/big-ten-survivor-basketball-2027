@@ -103,6 +103,7 @@ assert.ok(html.includes('background:var(--panel);}\n  body.grid-expanded::before
 assert.ok(!html.includes('grid-action-separator'), 'The grid hint and Full Grid link have no separator');
 assert.ok(html.includes('justify-content:space-between;flex-wrap:nowrap'), 'The grid hint stays left and the Full Grid link goes right');
 assert.ok(html.includes('.grid-actions .grid-hint{margin:0;font-size:10px;color:var(--text);'), 'The grid hint uses white text');
+assert.ok(!html.includes('border-bottom:1px solid var(--text-dim);border-radius:0;color:var(--text);font:700 10.5px'), 'The Full Grid link has no underline');
 assert.ok(html.includes('#view-grid{margin-top:-8px;}'), 'The standings sit closer to the navigation tabs');
 assert.ok(!html.includes('full-grid-subtitle'), 'The Full Grid heading has no subtitle');
 assert.ok(!html.includes('full-grid-help'), 'The Full Grid has no bottom help footer');
