@@ -59,10 +59,12 @@ def week_rows() -> list[dict]:
             start = date(2027, 1, 4) + timedelta(days=(week - 2) * 7)
             end = start + timedelta(days=6)
             opens_at = central_iso(start, time(5, 0))
-            # Tuesday games tip before 5:59 PM CT in these weeks. Preserve
-            # one simultaneous reveal before the first game begins.
-            early_tip_weeks = {2, 3, 5, 6, 7, 9}
-            locks_at = central_iso(start + timedelta(days=1), time(16, 59) if week in early_tip_weeks else time(17, 59))
+            # First Tuesday conference tip, verified for the 2027 schedule.
+            # Recheck if game times move; commissioners can override the window.
+            first_tuesday_tips = {2: time(17), 3: time(17), 4: time(18),
+                                  5: time(17), 6: time(17), 7: time(17, 30),
+                                  8: time(18), 9: time(17), 10: time(18)}
+            locks_at = central_iso(start + timedelta(days=1), first_tuesday_tips[week])
         rows.append({
             "week": week,
             "label": f"Week {week}",
