@@ -72,7 +72,7 @@
   Supabase Auth returned HTTP 200, and the commissioner confirmed the email
   **arrived**. The link was not used while production Pages remains undeployed.
   The temporary email QA workflow was removed.
-- **Launch dependency — ordinary-player password recovery:** Supabase's default
+- December 1, 2026 external inbox QA: a one-shot build-branch Action created a tagged, temporary, confirmed Auth user at the commissioner's authorized dotless Gmail alias and requested one real password-reset email to the production Pages redirect URL. [Action run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46559287955) succeeded with Auth HTTP 200. This **does not prove delivery**; receipt, reset-link navigation and password change await commissioner confirmation. Temporary Auth ID `6de84613-1631-4497-9450-048c717787bc` must be deleted after the test; it has no picks and is not an admin. The one-shot trigger workflow was removed to prevent repeats. All weeks remain closed and there are zero picks/finals.\n- **Launch dependency — ordinary-player password recovery:** Supabase's default
   Auth sender is restricted to organization-team addresses and is rate-limited.
   Commissioner receipt does not prove delivery to ordinary players. Before
   registration opens, verify password reset through an actual non-team email
