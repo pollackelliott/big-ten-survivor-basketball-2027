@@ -48,7 +48,7 @@ for (let week = 1; week <= 10; week++) {
     if (allowed) {
       eligible++;
       const rendered = sandbox.pickOptionScheduleHTML(week, team);
-      assert.ok(rendered.includes('at ') || rendered.includes('vs. '), 'Pick options need opponents');
+      assert.ok(rendered.includes('at ') || rendered.includes('vs '), 'Pick options need opponents');
       if (week > 1) {
         assert.ok(rendered.includes('MIDWEEK:') && rendered.includes('WEEKEND:'), 'Use Big Ten labels');
       }
@@ -101,7 +101,7 @@ function testSignupWindowGating() {
     weekOpenTime: () => window.open,
     weekDeadline: () => window.lock,
     teamIsEligibleLocal: () => true,
-    teamScheduleText: () => 'vs. Big Ten opponent',
+    teamScheduleText: () => 'vs Big Ten opponent',
     esc: value => String(value),
   };
   vm.createContext(formSandbox);
@@ -120,7 +120,7 @@ function testSignupWindowGating() {
   assert.ok(open.includes('Sign Up & Submit Pick'));
   assert.ok(open.includes('Favorite Big Ten Team (optional)'));
   assert.ok(open.includes('Week 1 Pick'));
-  assert.equal((open.match(/vs\. Big Ten opponent/g) || []).length, 18);
+  assert.equal((open.match(/vs Big Ten opponent/g) || []).length, 18);
 
   window.lock = new Date(now - 1_000);
   const locked = formSandbox.renderSignupForm();
