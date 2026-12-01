@@ -92,6 +92,54 @@ assert.ok(appConfig.supabasePublishableKey.startsWith('sb_publishable_'));
 assert.ok(!config.includes('sb_secret_'));
 assert.ok(!config.includes('service_role'));
 
+// Expanded standings reuses the rendered grid (and therefore its hidden-pick
+// rules) without requesting privileged data or changing the normal grid.
+assert.ok(html.includes('id="openFullGrid"'));
+assert.ok(html.includes('id="fullGridView"'));
+assert.ok(html.includes('source.cloneNode(true)'));
+assert.ok(html.includes('.full-grid-table table.grid{width:100%;table-layout:fixed'));
+assert.ok(!html.includes('fullGridDownload'));
+
+function testFullGridZoomGeometry() {
+  const classes = new Set();
+  const stage = {
+    classList: { add: c => classes.add(c), remove: c => classes.delete(c) },
+    style: { setProperty(name, value) { this[name] = value; } },
+  };
+  const table = { offsetHeight: 1000 };
+  const elements = {
+    fullGridView: { hidden: false },
+    fullGridStage: stage,
+    fullGridTable: { style: {}, querySelector: () => table },
+    fullGridScroll: { clientWidth: 360, clientHeight: 600 },
+    fullGridZoom: { value: 100, min: '10', max: '160' },
+    fullGridZoomLabel: {},
+    fitFullGrid: { setAttribute(name, value) { this[name] = value; } },
+    overviewFullGrid: { setAttribute(name, value) { this[name] = value; } },
+  };
+  const zoomSandbox = { document: { getElementById: id => elements[id] } };
+  vm.createContext(zoomSandbox);
+  vm.runInContext([
+    'let fullGridBaseWidth=0,fullGridBaseHeight=0,fullGridMode="fit";',
+    getFunction('measureFullGrid', 'overviewGridPercent'),
+    getFunction('overviewGridPercent', 'applyFullGridZoom'),
+    getFunction('applyFullGridZoom', 'setFullGridZoom'),
+    getFunction('setFullGridZoom', 'refreshFullGrid'),
+  ].join('\n'), zoomSandbox);
+  zoomSandbox.measureFullGrid();
+  assert.equal(stage.style.width, '100%');
+  assert.equal(zoomSandbox.overviewGridPercent(), 59);
+  zoomSandbox.setFullGridZoom(59, 'overview');
+  assert.equal(stage.style.width, '213px');
+  assert.equal(stage.style.height, '590px');
+  assert.equal(elements.overviewFullGrid['aria-pressed'], 'true');
+  zoomSandbox.setFullGridZoom(100, 'fit');
+  assert.equal(stage.style.width, '100%');
+  assert.equal(stage.style.height, 'auto');
+  assert.equal(classes.has('zoomed'), false);
+}
+testFullGridZoomGeometry();
+
 function testSignupWindowGating() {
   const now = Date.now();
   const window = { open: null, lock: new Date(now + 60_000) };
