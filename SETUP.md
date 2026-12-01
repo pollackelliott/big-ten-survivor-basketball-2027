@@ -82,7 +82,7 @@
   authenticated pick RPC simulation, hidden/revealed picks, commissioner
   corrections, and eligibility/lock enforcement. A post-test read confirmed
   **0 picks, 0 finals, 1 Auth user, and Week 1 closed**.
-- Frontend contract tests also verify that signup is absent while Week 1 is
+- December 1 isolated end-to-end signup QA: [GitHub Actions run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46561513770) passed with a disposable local Supabase stack using the exact production schema and all 160 seeded games. Email confirmation was disabled **only locally**, Week 1 opened **only locally**, and Playwright submitted the real signup form with name, email, password, Northwestern fandom and a Northwestern Week 1 pick. It verified a returned Auth session, one persisted player and pick, 18 eligible options, and hidden-before-lock public board behavior; it then removed the local user/profile/pick and stopped the stack. No production Auth or week settings were modified.\n- Frontend contract tests also verify that signup is absent while Week 1 is
   closed or locked, appears with all 18 options only within its opening window,
   prevents double-click duplicate registration, and shows Auth email-delivery
   errors honestly. These are safe mocks: no real signup window was opened and
@@ -119,11 +119,11 @@
    160/160 ESPN reconciliation and idempotence passed (0 would-update),
    and 155 tipoffs safely hydrated. Exercise an actual result update only in a
    rollback-safe test before launch; scheduled automation stays inactive on build.
-9. [~] Rollback-only gameplay/commissioner QA, one-step signup and password
-   recovery UI mocks, private browser preview, and real isolated Auth
-   session/API/RLS checks passed. Still required: a *true public signup* plus
-   successful Week 1 pick under launch settings, an independent-mailbox email
-   delivery check if feasible (Gmail dotless-alias end-to-end recovery passed),
-   and remaining full QA matrix.
+9. [~] Rollback-only gameplay/commissioner QA, visual review, and real Auth/RLS
+   checks passed. A full real-browser one-step signup plus Week 1 pick passed
+   against disposable Supabase with launch-equivalent email-confirmation settings.
+   Still required before actual public opening: confirm the production Auth
+   setting transition, a controlled production signup/pick smoke test at the
+   approved opening, and preferably an unrelated-mailbox delivery check.
    Do not open registration or Week 1 to the public before commissioner approval.
 10. [x] Merge approved build to `main` and deploy the **closed** GitHub Pages site.\n11. [ ] Open registration and Week 1 only on explicit commissioner approval after final launch QA.
