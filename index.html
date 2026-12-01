@@ -67,17 +67,16 @@
   /* Optional immersive view; the regular grid is intentionally unchanged. */
   html.grid-expanded,body.grid-expanded{overflow:hidden;height:100%;overscroll-behavior:none;background:var(--panel);}
   body.grid-expanded::before,body.grid-expanded .wrap{visibility:hidden;}
-  .grid-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding:0 2px;}
-  .grid-actions .grid-hint{margin:0;font-size:10px;}
-  .grid-action-separator{font-size:11px;color:var(--text-faint);}
-  .full-grid-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:28px;padding:3px 2px;background:transparent;border:0;border-bottom:1px solid var(--text-dim);border-radius:0;color:var(--text);font:700 10.5px var(--body);cursor:pointer;}
+  #view-grid{margin-top:-8px;}
+  .grid-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:6px;margin:0 0 3px;padding:0 2px;}
+  .grid-actions .grid-hint{margin:0;font-size:10px;color:var(--text);}
+  .full-grid-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:24px;padding:3px 2px;background:transparent;border:0;border-bottom:1px solid var(--text-dim);border-radius:0;color:var(--text);font:700 10.5px var(--body);white-space:nowrap;cursor:pointer;}
   .full-grid-trigger::after{content:'';position:absolute;inset:-7px -6px;}
   .full-grid-trigger:focus-visible,.full-grid-view button:focus-visible,.full-grid-view input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
   .full-grid-view{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--panel);color:var(--text);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
   .full-grid-view[hidden]{display:none;}
   .full-grid-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:var(--panel);border-bottom:1px solid var(--hair);flex:none;}
   .full-grid-heading{font-weight:900;font-size:17px;letter-spacing:.025em;text-transform:uppercase;}
-  .full-grid-subtitle{font-size:11px;color:var(--text-faint);margin-top:2px;}
   .full-grid-close{min-width:74px;min-height:40px;border:1px solid var(--hair);border-radius:9px;background:var(--panel-2);color:var(--text);font:700 13px var(--body);cursor:pointer;}
   .full-grid-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--panel-2);border-bottom:1px solid var(--hair);flex:none;}
   .full-grid-controls button{border:1px solid var(--hair);background:var(--panel);color:var(--text);padding:9px 10px;min-height:38px;border-radius:8px;font:700 12px var(--body);cursor:pointer;}
@@ -97,7 +96,6 @@
   .full-grid-table table.grid .name-cell .team-dot{width:7px;height:7px;}
   .full-grid-table table.grid td.strike-cell{font-size:10px;}
   .full-grid-table table.grid tr.placeholder-row td{height:31px;}
-  .full-grid-help{flex:none;padding:7px 12px;background:var(--panel-2);border-top:1px solid var(--hair);color:var(--text-faint);font-size:11px;text-align:center;}
 
 </style>
 </head>
@@ -105,7 +103,7 @@
 <div class="wrap"><header><div class="h-title">BIG TEN SURVIVOR<small>🏀 BASKETBALL — <span id="seasonYearLabel"></span></small></div><div><div class="h-tally"><span class="num" id="aliveCount">–</span><span class="of" id="totalCount">/ –</span></div><div class="h-tally-label">Still Standing</div></div></header><div class="tabs"><div class="tab active" data-tab="grid">Picks Grid</div><div class="tab" data-tab="players">Players</div><div class="tab" data-tab="mypick">My Pick</div><div class="tab" data-tab="rules">Rules</div></div><main><div id="loadingMsg" class="loading">Loading the pool…</div><div id="errorMsg" class="error" style="display:none;"></div><div class="view active" id="view-grid"></div><div class="view" id="view-players"><div id="playersList"></div></div><div class="view" id="view-mypick"><div id="myPickPanel"></div></div><div class="view" id="view-rules"><div class="panel"><h3>Big Ten Survivor - Basketball</h3><div class="current-pick-banner contact-banner" style="text-align:center; margin-top:12px;">Email pollack.elliott@gmail.com with any questions<br>Venmo @elliott-pollack $25 to play</div><ul style="margin:16px 0; padding-left:18px; font-size:14px; line-height:1.6;"><li>Pick one Big Ten team each survivor week</li><li>You may only pick each school once all season</li><li>2–0 is safe, 1–1 is one strike, 0–2 is elimination</li><li>Three strikes eliminates a player</li><li>Teams with fewer than two games that week are ineligible (mini-byes)</li><li>Week 1 is Saturday, January 2 only: a win is safe; a loss is one strike; nobody can be eliminated by the Week 1 game result</li></ul><div class="field"><label>Deadlines</label></div><ul style="margin:0; padding-left:18px; font-size:14px; line-height:1.6;"><li>Week 1 locks at <strong>10:59am Central on Saturday, January 2</strong></li><li>Weeks 2–10 open Monday at <strong>5:00am Central</strong> and lock at first tip time Tuesday</li><li>Picks reveal together at the weekly lock time</li><li>A missed pick at lock is immediate elimination</li></ul></div></div></main><div class="commish-link" id="commishLink">Commissioner</div></div><div class="overlay" id="overlay"></div><div class="sheet" id="sheet"><div class="sheet-top"><div class="close-btn" id="closeSheet">✕</div><div class="sheet-handle"></div></div><div class="sheet-scroll" id="sheetScroll"><div id="sheetContent"></div></div></div>
 <div class="full-grid-view" id="fullGridView" role="dialog" aria-modal="true" aria-label="Full standings grid" hidden>
   <div class="full-grid-top">
-    <div><div class="full-grid-heading">Full Grid</div><div class="full-grid-subtitle">All weeks · Scroll through players</div></div>
+    <div class="full-grid-heading">Full Grid</div>
     <button type="button" class="full-grid-close" id="closeFullGrid">✕ Close</button>
   </div>
   <div class="full-grid-controls" aria-label="Grid view controls">
@@ -117,7 +115,6 @@
   <div class="full-grid-scroll" id="fullGridScroll">
     <div class="full-grid-stage" id="fullGridStage"><div class="full-grid-table" id="fullGridTable"></div></div>
   </div>
-  <div class="full-grid-help">Turn your phone sideways for more room · Pinch or use the zoom slider</div>
 </div>
 <script>
 const APP_CONFIG=window.SURVIVOR_APP_CONFIG||{};const SUPABASE_URL=APP_CONFIG.supabaseUrl||'';const SUPABASE_PUBLISHABLE_KEY=APP_CONFIG.supabasePublishableKey||'';const SEASON_YEAR=Number(APP_CONFIG.year)||2027,WEEKS=Number(APP_CONFIG.weeks)||10;if(!SUPABASE_URL||!SUPABASE_PUBLISHABLE_KEY)throw new Error('Season has not been initialized: app-config.js is missing the Supabase public configuration.');document.getElementById('seasonYearLabel').textContent=SEASON_YEAR||'—';document.title='Big Ten Survivor Basketball'+(SEASON_YEAR?' '+SEASON_YEAR:'');const sb=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const CONFERENCE_TEAMS=['Illinois','Indiana','Iowa','Maryland','Michigan','Michigan State','Minnesota','Nebraska','Northwestern','Ohio State','Oregon','Penn State','Purdue','Rutgers','UCLA','USC','Washington','Wisconsin'];const TEAM_COLORS={'Illinois':'#E84A27','Indiana':'#960009','Iowa':'#FFCD00','Maryland':'#E03A3E','Michigan':'#00274C','Michigan State':'#18453B','Minnesota':'#7A0019','Nebraska':'#E41C38','Northwestern':'#4E2A84','Ohio State':'#BB0000','Oregon':'#154733','Penn State':'#FFFFFF','Purdue':'#CEB888','Rutgers':'#CC0033','UCLA':'#2D68C4','USC':'#990000','Washington':'#4B2E83','Wisconsin':'#C5050C'};const TEAM_SECONDARY_COLORS={'Illinois':'#13294B','Indiana':'#EEEDEB','Iowa':'#000000','Maryland':'#FFD520','Michigan':'#FFCB05','Michigan State':'#FFFFFF','Minnesota':'#FFCC33','Nebraska':'#FFFFFF','Northwestern':'#FFFFFF','Ohio State':'#B1B7BC','Oregon':'#FEE123','Penn State':'#041E42','Purdue':'#000000','Rutgers':'#FFFFFF','UCLA':'#F2A900','USC':'#FFC72C','Washington':'#B7A57A','Wisconsin':'#FFFFFF'};function teamColor(name){return TEAM_COLORS[name]||'#5d636e';}function teamSecondaryColor(name){return TEAM_SECONDARY_COLORS[name]||'#F5F7FB';}function colorLuminance(hex){const h=hex.replace('#',''),v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2];}function colorContrast(a,b){const x=colorLuminance(a),y=colorLuminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}function pendingPickStyle(name){const bg=teamColor(name),preferred=teamSecondaryColor(name),preferredContrast=colorContrast(preferred,bg),whiteContrast=colorContrast('#FFFFFF',bg),blackContrast=colorContrast('#000000',bg);let fg=preferred;if(preferredContrast<3)fg=whiteContrast>=blackContrast?'#FFFFFF':'#000000';return `background:${bg};color:${fg};`;}const TEAM_ABBR={'Illinois':'ILL','Indiana':'IU','Iowa':'IOWA','Maryland':'UMD','Michigan':'MICH','Michigan State':'MSU','Minnesota':'MINN','Nebraska':'NEB','Northwestern':'NU','Ohio State':'OSU','Oregon':'UO','Penn State':'PSU','Purdue':'PUR','Rutgers':'RU','UCLA':'UCLA','USC':'USC','Washington':'WASH','Wisconsin':'WISC'};function teamAbbr(name){return TEAM_ABBR[name]||(name?name.slice(0,4).toUpperCase():'');}const TEAM_DISPLAY={};function teamDisplay(name){return TEAM_DISPLAY[name]||name;}const COMMISSIONER_EMAIL='pollack.elliott@gmail.com';
@@ -313,7 +310,7 @@ function renderGrid(){
     return '<tr class="placeholder-row" aria-hidden="true"><td class="name-cell">&nbsp;</td><td class="strike-cell">&nbsp;</td>'+cells+'</tr>';
   }).join('');
   const rows=playerRows+placeholderRows;
-  document.getElementById('view-grid').innerHTML='<div class="grid-actions"><div class="grid-hint">Tap a player or week for details</div><span class="grid-action-separator" aria-hidden="true">·</span><button type="button" class="full-grid-trigger" id="openFullGrid" aria-haspopup="dialog">⛶ Full Grid</button></div><div class="grid-wrap"><table class="grid"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  document.getElementById('view-grid').innerHTML='<div class="grid-actions"><div class="grid-hint">Tap a player or week for details</div><button type="button" class="full-grid-trigger" id="openFullGrid" aria-haspopup="dialog">⛶ Full Grid</button></div><div class="grid-wrap"><table class="grid"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   document.querySelectorAll('#view-grid .name-cell').forEach(function(el){el.addEventListener('click',function(){openPlayer(el.dataset.player);});});
   document.querySelectorAll('#view-grid th.wk-head').forEach(function(el){el.addEventListener('click',function(){openWeek(Number(el.dataset.week));});});
   document.querySelectorAll('#view-grid td.pick').forEach(function(el){el.addEventListener('click',function(){openWeek(Number(el.dataset.week));});});
