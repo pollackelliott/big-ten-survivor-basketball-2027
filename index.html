@@ -288,11 +288,14 @@ function computeCurrentWeek(){
 
 function renderGrid(){
   const ordered=ALL_PLAYERS.slice().sort(comparePlayers);
+  const currentWeek=computeCurrentWeek();
   let head='<th class="corner">Player</th><th class="strike-head" title="Strikes">STR</th>';
   for(let w=1;w<=WEEKS;w++)head+='<th class="wk-head" data-week="'+w+'">Wk '+w+'</th>';
   const playerRows=ordered.map(function(p){
     let cells='';
     for(let w=1;w<=WEEKS;w++){
+      // An unopened week has no pick to reveal or missing pick to report.
+      if(w>currentWeek){cells+='<td class="pick future-week" data-week="'+w+'"></td>';continue;}
       const afterElim=p.eliminatedWeek&&w>p.eliminatedWeek;
       if(afterElim){cells+='<td class="pick dead-week" data-week="'+w+'">—</td>';continue;}
       const pick=p.picks[w-1],status=p.statuses[w-1],revealed=p.revealed[w-1],deadline=weekDeadline(w),pastLock=deadline&&new Date()>=deadline;
