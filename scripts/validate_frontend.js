@@ -74,7 +74,7 @@ assert.equal(schedule.teams.length, 18);
 assert.ok(html.includes('BIG TEN SURVIVOR'));
 assert.ok(html.includes('League Spartan'));
 assert.ok(html.includes('Favorite Big Ten Team'));
-assert.ok(html.includes('5:59pm Central'));
+assert.ok(html.includes('lock at first tip time Tuesday'));
 assert.ok(html.includes("['midweek','weekend']"));
 assert.ok(!html.includes("sb.rpc('admin_set_game_result'"));
 assert.ok(!html.includes('admin-save-result'));
