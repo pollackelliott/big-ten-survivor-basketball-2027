@@ -61,7 +61,7 @@
   reads, rejected team reuse and Week 6 mini-bye selection, commissioner pick
   editing/deletion, final-score correction, and lock-time enforcement. An
   after-test census confirmed **0 picks, 0 finals, and Week 1 closed**.
-- Browser contract tests now cover password recovery email-link routing and
+- Visual screenshot review: the commissioner approved the nine desktop/mobile captures on November 30, 2026. The capture workflow was repaired for Ubuntu 24.04 and transition-stable screenshots; the [final visual-review run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46553442145) and [build validation](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46553442122) both passed. This is visual approval, not approval to deploy or open signup.\n- Browser contract tests now cover password recovery email-link routing and
   the new-password form. A local private browser preview checked the empty
   picks grid, Week 1 and Week 6 schedule sheets with mini-byes and the
   commissioner-confirmed Illinois home game, closed signup/login, reset panel,
