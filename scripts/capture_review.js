@@ -17,6 +17,14 @@ async function readyPage(context) {
 }
 
 async function shot(page, name, fullPage = false) {
+  // The sheet and its backdrop animate for 250–300 ms. Wait for them to
+  // settle so screenshots show the intended state rather than an in-flight frame.
+  await page.waitForTimeout(450);
+  const sheetIsOpen = await page.locator('#sheet').evaluate(el => el.classList.contains('open'));
+  const shouldShowSheet = name.includes('week-');
+  if (sheetIsOpen !== shouldShowSheet) {
+    throw new Error('Unexpected sheet state for ' + name + ': open=' + sheetIsOpen);
+  }
   await page.screenshot({ path: output + '/' + name + '.png', fullPage });
   console.log('Captured ' + name);
 }
