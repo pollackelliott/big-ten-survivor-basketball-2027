@@ -87,6 +87,15 @@
   disagrees with the score, validate the reversed February 5 fixture through
   the complete parse/match/write pipeline, and test idempotence and skipping
   already-final games during normal scheduled updates.
+- A second live rollback-only gameplay pass completed successfully, including
+  authenticated pick RPC simulation, hidden/revealed picks, commissioner
+  corrections, and eligibility/lock enforcement. A post-test read confirmed
+  **0 picks, 0 finals, 1 Auth user, and Week 1 closed**.
+- Frontend contract tests also verify that signup is absent while Week 1 is
+  closed or locked, appears with all 18 options only within its opening window,
+  prevents double-click duplicate registration, and shows Auth email-delivery
+  errors honestly. These are safe mocks: no real signup window was opened and
+  no actual email or user was created during this test.
 - Security inspection: RLS is enabled for all five public tables; direct player,
   pick, and admin table access is not granted to browser roles. Supabase's
   security advisor flags intentional controlled security-definer RPCs and the

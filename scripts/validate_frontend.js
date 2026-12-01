@@ -90,6 +90,42 @@ assert.ok(appConfig.supabasePublishableKey.startsWith('sb_publishable_'));
 assert.ok(!config.includes('sb_secret_'));
 assert.ok(!config.includes('service_role'));
 
+function testSignupWindowGating() {
+  const now = Date.now();
+  const window = { open: null, lock: new Date(now + 60_000) };
+  const formSandbox = {
+    CONFERENCE_TEAMS: schedule.teams,
+    weekInfo: () => ({ week: 1 }),
+    weekOpenTime: () => window.open,
+    weekDeadline: () => window.lock,
+    teamIsEligibleLocal: () => true,
+    teamScheduleText: () => 'vs. Big Ten opponent',
+    esc: value => String(value),
+  };
+  vm.createContext(formSandbox);
+  vm.runInContext([
+    getFunction('renderSignupForm', 'loginFormHTML'),
+    getFunction('loginFormHTML', 'wireSignupForm'),
+  ].join('\n'), formSandbox);
+
+  const closed = formSandbox.renderSignupForm();
+  assert.ok(closed.includes('Week 1 signups are not open yet'));
+  assert.ok(closed.includes('Log In'), 'Returning players can still log in');
+  assert.ok(!closed.includes('Sign Up & Submit Pick'), 'Closed pool cannot offer signup');
+
+  window.open = new Date(now - 60_000);
+  const open = formSandbox.renderSignupForm();
+  assert.ok(open.includes('Sign Up & Submit Pick'));
+  assert.ok(open.includes('Favorite Big Ten Team (optional)'));
+  assert.ok(open.includes('Week 1 Pick'));
+  assert.equal((open.match(/vs\. Big Ten opponent/g) || []).length, 18);
+
+  window.lock = new Date(now - 1_000);
+  const locked = formSandbox.renderSignupForm();
+  assert.ok(locked.includes('Week 1 has locked'));
+  assert.ok(!locked.includes('Sign Up & Submit Pick'));
+}
+
 async function testSingleStepSignup() {
   const fields = {
     suName: { value: 'Test Player' },
@@ -167,6 +203,35 @@ async function testSingleStepSignup() {
   await onClick();
   assert.ok(fields.signupMsg.innerHTML.includes('pick were saved'));
   assert.ok(fields.signupMsg.innerHTML.includes('Reload the page'));
+
+  // Incomplete registration must never call Auth or attempt to submit a pick.
+  fields.suTeam.value = '';
+  fields.signupMsg.innerHTML = '';
+  await onClick();
+  assert.ok(fields.signupMsg.innerHTML.includes('required'));
+  assert.equal(button.disabled, false);
+
+  // A double-click during an in-flight signup must create only one account
+  // and only one pick. The button must become usable again when it finishes.
+  fields.suTeam.value = 'Illinois';
+  let releaseSignup;
+  let authCalls = 0;
+  let savedPicks = 0;
+  signupSandbox.refreshAll = async () => {};
+  signupSandbox.sb.auth.signUp = async () => {
+    authCalls++;
+    await new Promise(resolve => { releaseSignup = resolve; });
+    return { data: { session: { access_token: 'test' }, user: { id: 'double-click-test' } } };
+  };
+  signupSandbox.sb.rpc = async () => { savedPicks++; return { error: null }; };
+  const first = onClick();
+  await onClick();
+  assert.equal(button.disabled, true);
+  assert.equal(authCalls, 1);
+  releaseSignup();
+  await first;
+  assert.equal(savedPicks, 1);
+  assert.equal(button.disabled, false);
 }
 
 async function testPasswordRecovery() {
@@ -226,6 +291,16 @@ async function testPasswordRecovery() {
   assert.equal(resetRequest.options.redirectTo,
     'https://pollackelliott.github.io/big-ten-survivor-basketball-2027/');
   assert.ok(fields.forgotMsg.innerHTML.includes('Check your email'));
+
+  // Supabase default email delivery may refuse an ordinary non-team address.
+  // The UI must show that failure, never a false message saying mail was sent.
+  recoverySandbox.sb.auth.resetPasswordForEmail = async () => ({
+    error: { message: 'Email address not authorized.' },
+  });
+  fields.forgotMsg.innerHTML = '';
+  await handlers['forgot-submit']();
+  assert.ok(fields.forgotMsg.innerHTML.includes('Email address not authorized'));
+  assert.ok(!fields.forgotMsg.innerHTML.includes('Check your email'));
   await handlers.login();
   assert.ok(loggedIn);
   assert.equal(refreshed, 1);
@@ -272,6 +347,7 @@ async function testPasswordRecovery() {
   assert.equal(resetRefresh, 1);
 }
 
+testSignupWindowGating();
 Promise.all([testSingleStepSignup(), testPasswordRecovery()]).then(() => {
   console.log(`Frontend contract passed: 160 games, 18 teams, ${eligible} eligible team-weeks, ${miniByes} mini-byes, Big Ten theme, safe key, signup, and password recovery.`);
 }).catch(err => { console.error(err); process.exitCode = 1; });
