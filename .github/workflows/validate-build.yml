@@ -1,0 +1,52 @@
+name: Validate Big Ten Basketball Build
+
+on:
+  push:
+    branches:
+      - build/big-ten-basketball-2027
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install test dependencies
+        run: pip install requests
+
+      - name: Check Python syntax
+        run: python -m py_compile scripts/initialize_season.py scripts/update_scores.py tests/test_gameplay_model.py tests/test_score_sync.py tests/test_schedule_integrity.py
+
+      - name: Run build tests
+        run: python -m unittest tests/test_gameplay_model.py tests/test_score_sync.py tests/test_schedule_integrity.py -v
+
+      - name: Validate frontend schedule, markup, and public configuration
+        run: node scripts/validate_frontend.js
+
+      - name: Check schema invariants
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          schema = Path("supabase/schema.sql").read_text(encoding="utf-8")
+          gameplay = Path("GAMEPLAY.md").read_text(encoding="utf-8")
+          data = Path("data/normalized-schedule.json").read_text(encoding="utf-8")
+
+          assert "public.pick_week_status" in schema
+          assert "private.player_eliminated_week_raw" in schema
+          assert "public.pool_end_week()" in schema
+          assert "public.admin_set_week_window" in schema
+          assert "first_game_final" in schema
+          assert "'weekend'" in schema
+          assert "'saturday'" not in schema
+          assert "three completed strike weeks" in gameplay.lower()
+          assert "MIDWEEK" in gameplay and "WEEKEND" in gameplay
+          assert "2026-12" not in data
+          print("Big Ten Basketball backend invariants passed.")
+          PY

@@ -1,0 +1,1201 @@
+{
+  "season": 2027,
+  "conference": "Big Ten",
+  "survivor_weeks": 10,
+  "teams": [
+    "Illinois",
+    "Indiana",
+    "Iowa",
+    "Maryland",
+    "Michigan",
+    "Michigan State",
+    "Minnesota",
+    "Nebraska",
+    "Northwestern",
+    "Ohio State",
+    "Oregon",
+    "Penn State",
+    "Purdue",
+    "Rutgers",
+    "UCLA",
+    "USC",
+    "Washington",
+    "Wisconsin"
+  ],
+  "slot_definition": {
+    "midweek": "Monday through Thursday",
+    "weekend": "Friday through Sunday"
+  },
+  "eligibility": {
+    "week_1": "exactly one scheduled Survivor game",
+    "weeks_2_10": "exactly two scheduled games within the Monday-Sunday Survivor week"
+  },
+  "source": {
+    "workbook": "2027 Big Ten Basketball Schedule Grid.xlsx",
+    "workbook_sha256": "911ff09462a356a40f8dcced8a33f20e904c28ad1bb142ad69fc4140373bcebe",
+    "official_schedule_url": "https://bigten.org/news/2026/9/17/big-ten-announces-2026-27-mens-basketball-conference-schedule.aspx",
+    "note": "The workbook and commissioner confirmation are authoritative for Week 6 Michigan State at Illinois; official date is February 5, 2027."
+  },
+  "mini_byes": {
+    "2": [],
+    "3": [
+      "Oregon",
+      "UCLA"
+    ],
+    "4": [
+      "Iowa",
+      "Michigan State",
+      "Ohio State",
+      "USC"
+    ],
+    "5": [
+      "Illinois",
+      "Oregon"
+    ],
+    "6": [
+      "Maryland",
+      "Michigan",
+      "Minnesota",
+      "Nebraska",
+      "Northwestern",
+      "Ohio State",
+      "Rutgers",
+      "Washington"
+    ],
+    "7": [
+      "Penn State",
+      "Purdue"
+    ],
+    "8": [
+      "USC",
+      "Wisconsin"
+    ],
+    "9": [],
+    "10": [
+      "Indiana",
+      "Purdue"
+    ]
+  },
+  "games": [
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "USC",
+      "home": "Indiana"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Ohio State",
+      "home": "Iowa"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "UCLA",
+      "home": "Maryland"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Washington",
+      "home": "Michigan"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Michigan State",
+      "home": "Nebraska"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Oregon",
+      "home": "Penn State"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Rutgers",
+      "home": "Purdue"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-02",
+      "away": "Illinois",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 1,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-03",
+      "away": "Minnesota",
+      "home": "Northwestern"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-05",
+      "away": "Purdue",
+      "home": "Illinois"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-05",
+      "away": "USC",
+      "home": "Maryland"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-05",
+      "away": "Washington",
+      "home": "Michigan State"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-05",
+      "away": "Michigan",
+      "home": "Nebraska"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-05",
+      "away": "UCLA",
+      "home": "Rutgers"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-06",
+      "away": "Wisconsin",
+      "home": "Iowa"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-06",
+      "away": "Penn State",
+      "home": "Minnesota"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-06",
+      "away": "Northwestern",
+      "home": "Ohio State"
+    },
+    {
+      "week": 2,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-06",
+      "away": "Indiana",
+      "home": "Oregon"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-08",
+      "away": "Purdue",
+      "home": "Michigan"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-08",
+      "away": "USC",
+      "home": "Rutgers"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-09",
+      "away": "Ohio State",
+      "home": "Illinois"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-09",
+      "away": "Maryland",
+      "home": "Iowa"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-09",
+      "away": "Michigan State",
+      "home": "UCLA"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-09",
+      "away": "Indiana",
+      "home": "Washington"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-09",
+      "away": "Minnesota",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-10",
+      "away": "Nebraska",
+      "home": "Oregon"
+    },
+    {
+      "week": 2,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-10",
+      "away": "Northwestern",
+      "home": "Penn State"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-12",
+      "away": "Maryland",
+      "home": "Indiana"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-12",
+      "away": "Minnesota",
+      "home": "Michigan"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-12",
+      "away": "Ohio State",
+      "home": "Purdue"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-12",
+      "away": "Iowa",
+      "home": "Rutgers"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-12",
+      "away": "Michigan State",
+      "home": "USC"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-13",
+      "away": "Illinois",
+      "home": "Northwestern"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-13",
+      "away": "Nebraska",
+      "home": "Washington"
+    },
+    {
+      "week": 3,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-13",
+      "away": "Penn State",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Michigan",
+      "home": "Indiana"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Illinois",
+      "home": "Maryland"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Oregon",
+      "home": "Michigan State"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Iowa",
+      "home": "Nebraska"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Rutgers",
+      "home": "Northwestern"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Washington",
+      "home": "UCLA"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-16",
+      "away": "Wisconsin",
+      "home": "USC"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-17",
+      "away": "Purdue",
+      "home": "Minnesota"
+    },
+    {
+      "week": 3,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-17",
+      "away": "Penn State",
+      "home": "Ohio State"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-19",
+      "away": "Nebraska",
+      "home": "Illinois"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-19",
+      "away": "Rutgers",
+      "home": "Maryland"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-19",
+      "away": "Oregon",
+      "home": "Michigan"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-19",
+      "away": "Wisconsin",
+      "home": "UCLA"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-20",
+      "away": "Indiana",
+      "home": "Minnesota"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-20",
+      "away": "Purdue",
+      "home": "Penn State"
+    },
+    {
+      "week": 4,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-20",
+      "away": "Northwestern",
+      "home": "Washington"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-22",
+      "away": "UCLA",
+      "home": "Nebraska"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Penn State",
+      "home": "Iowa"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Michigan State",
+      "home": "Ohio State"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Northwestern",
+      "home": "Oregon"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Maryland",
+      "home": "Purdue"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Minnesota",
+      "home": "Rutgers"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Michigan",
+      "home": "USC"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-23",
+      "away": "Washington",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 4,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-24",
+      "away": "Illinois",
+      "home": "Indiana"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Wisconsin",
+      "home": "Maryland"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Penn State",
+      "home": "Michigan State"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Washington",
+      "home": "Minnesota"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Iowa",
+      "home": "Ohio State"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Nebraska",
+      "home": "Purdue"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-26",
+      "away": "Michigan",
+      "home": "UCLA"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-27",
+      "away": "USC",
+      "home": "Illinois"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-27",
+      "away": "Indiana",
+      "home": "Northwestern"
+    },
+    {
+      "week": 5,
+      "slot": "midweek",
+      "scheduled_date": "2027-01-27",
+      "away": "Rutgers",
+      "home": "Oregon"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "UCLA",
+      "home": "Indiana"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "Nebraska",
+      "home": "Iowa"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "Ohio State",
+      "home": "Michigan"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "Purdue",
+      "home": "Michigan State"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "USC",
+      "home": "Northwestern"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "Maryland",
+      "home": "Penn State"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-30",
+      "away": "Rutgers",
+      "home": "Washington"
+    },
+    {
+      "week": 5,
+      "slot": "weekend",
+      "scheduled_date": "2027-01-31",
+      "away": "Wisconsin",
+      "home": "Minnesota"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-02",
+      "away": "UCLA",
+      "home": "Illinois"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-02",
+      "away": "Maryland",
+      "home": "Michigan State"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-02",
+      "away": "Indiana",
+      "home": "Penn State"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-03",
+      "away": "Purdue",
+      "home": "Rutgers"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-03",
+      "away": "Iowa",
+      "home": "USC"
+    },
+    {
+      "week": 6,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-03",
+      "away": "Oregon",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-05",
+      "away": "Michigan State",
+      "home": "Illinois"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Indiana",
+      "home": "Nebraska"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Ohio State",
+      "home": "Penn State"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Northwestern",
+      "home": "Purdue"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Iowa",
+      "home": "UCLA"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Minnesota",
+      "home": "USC"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-06",
+      "away": "Michigan",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 6,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-07",
+      "away": "Washington",
+      "home": "Oregon"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-09",
+      "away": "Northwestern",
+      "home": "Indiana"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-09",
+      "away": "Nebraska",
+      "home": "Maryland"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-09",
+      "away": "Illinois",
+      "home": "Michigan"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-09",
+      "away": "Wisconsin",
+      "home": "Ohio State"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-09",
+      "away": "Minnesota",
+      "home": "UCLA"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-10",
+      "away": "Oregon",
+      "home": "Iowa"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-10",
+      "away": "Rutgers",
+      "home": "Michigan State"
+    },
+    {
+      "week": 7,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-10",
+      "away": "USC",
+      "home": "Washington"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-12",
+      "away": "Penn State",
+      "home": "Nebraska"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-12",
+      "away": "Illinois",
+      "home": "Purdue"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "Indiana",
+      "home": "Maryland"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "Michigan State",
+      "home": "Michigan"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "Oregon",
+      "home": "Minnesota"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "Iowa",
+      "home": "Northwestern"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "Wisconsin",
+      "home": "Rutgers"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-13",
+      "away": "UCLA",
+      "home": "USC"
+    },
+    {
+      "week": 7,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-14",
+      "away": "Washington",
+      "home": "Ohio State"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-16",
+      "away": "Northwestern",
+      "home": "Illinois"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-16",
+      "away": "Purdue",
+      "home": "Indiana"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-16",
+      "away": "Michigan State",
+      "home": "Iowa"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-16",
+      "away": "Michigan",
+      "home": "Minnesota"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-16",
+      "away": "Rutgers",
+      "home": "Nebraska"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-17",
+      "away": "Maryland",
+      "home": "Oregon"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-17",
+      "away": "Washington",
+      "home": "Penn State"
+    },
+    {
+      "week": 8,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-17",
+      "away": "Ohio State",
+      "home": "UCLA"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-19",
+      "away": "Indiana",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Iowa",
+      "home": "Michigan"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Nebraska",
+      "home": "Michigan State"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Illinois",
+      "home": "Oregon"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Penn State",
+      "home": "Rutgers"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Ohio State",
+      "home": "USC"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-20",
+      "away": "Maryland",
+      "home": "Washington"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-21",
+      "away": "Northwestern",
+      "home": "Minnesota"
+    },
+    {
+      "week": 8,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-21",
+      "away": "UCLA",
+      "home": "Purdue"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-23",
+      "away": "Michigan State",
+      "home": "Indiana"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-23",
+      "away": "USC",
+      "home": "Nebraska"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-23",
+      "away": "Michigan",
+      "home": "Penn State"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-23",
+      "away": "Illinois",
+      "home": "Washington"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-24",
+      "away": "Minnesota",
+      "home": "Maryland"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-24",
+      "away": "UCLA",
+      "home": "Northwestern"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-24",
+      "away": "Purdue",
+      "home": "Oregon"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-24",
+      "away": "Iowa",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 9,
+      "slot": "midweek",
+      "scheduled_date": "2027-02-25",
+      "away": "Rutgers",
+      "home": "Ohio State"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-26",
+      "away": "Michigan",
+      "home": "Michigan State"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-27",
+      "away": "Minnesota",
+      "home": "Iowa"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-27",
+      "away": "Nebraska",
+      "home": "Northwestern"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-27",
+      "away": "Penn State",
+      "home": "UCLA"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-27",
+      "away": "Oregon",
+      "home": "USC"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-27",
+      "away": "Purdue",
+      "home": "Washington"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-28",
+      "away": "Wisconsin",
+      "home": "Illinois"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-28",
+      "away": "Ohio State",
+      "home": "Indiana"
+    },
+    {
+      "week": 9,
+      "slot": "weekend",
+      "scheduled_date": "2027-02-28",
+      "away": "Maryland",
+      "home": "Rutgers"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-02",
+      "away": "Washington",
+      "home": "Iowa"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-02",
+      "away": "Michigan State",
+      "home": "Northwestern"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-02",
+      "away": "Penn State",
+      "home": "USC"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-03",
+      "away": "UCLA",
+      "home": "Oregon"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-03",
+      "away": "Illinois",
+      "home": "Rutgers"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-03",
+      "away": "Nebraska",
+      "home": "Wisconsin"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-04",
+      "away": "Maryland",
+      "home": "Michigan"
+    },
+    {
+      "week": 10,
+      "slot": "midweek",
+      "scheduled_date": "2027-03-04",
+      "away": "Ohio State",
+      "home": "Minnesota"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-05",
+      "away": "Indiana",
+      "home": "Purdue"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-06",
+      "away": "Iowa",
+      "home": "Illinois"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-06",
+      "away": "Wisconsin",
+      "home": "Michigan State"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-06",
+      "away": "USC",
+      "home": "UCLA"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-06",
+      "away": "Oregon",
+      "home": "Washington"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-07",
+      "away": "Northwestern",
+      "home": "Maryland"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-07",
+      "away": "Minnesota",
+      "home": "Nebraska"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-07",
+      "away": "Michigan",
+      "home": "Ohio State"
+    },
+    {
+      "week": 10,
+      "slot": "weekend",
+      "scheduled_date": "2027-03-07",
+      "away": "Rutgers",
+      "home": "Penn State"
+    }
+  ]
+}
