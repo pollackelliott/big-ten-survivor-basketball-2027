@@ -33,7 +33,7 @@ async function rest(method, url, key, body) {
 }
 
 async function main() {
-  const status = execFileSync('supabase', ['status', '--env'], {
+  const status = execFileSync('supabase', ['status', '-o', 'env'], {
     encoding: 'utf8'
   });
   const api = requiredStatus('API_URL', status);
