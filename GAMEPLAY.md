@@ -41,8 +41,9 @@ A team with only one game is a **mini-bye** team and is ineligible to be picked.
 - Week 1 remains closed until the commissioner explicitly opens it.
 - Week 1 locks Saturday, January 2, 2027 at 10:59 AM Central.
 - Weeks 2-10 normally open Monday at 5:00 AM Central.
-- Weeks 2-10 normally lock Tuesday at 5:59 PM Central, except where an earlier game requires a commissioner-adjusted universal lock.
-- For the 2027 scheduled Tuesday tipoffs, Weeks 2, 3, 5, 6, 7, and 9 use an earlier 4:59 PM Central lock; Weeks 4, 8, and 10 use 5:59 PM.
+- Weeks 2-10 normally lock at the first Tuesday conference tipoff (Central time), with one simultaneous reveal for the entire pool.
+- The 2027 verified Tuesday first tips are 5:00 PM in Weeks 2, 3, 5, 6, and 9; 5:30 PM in Week 7; and 6:00 PM in Weeks 4, 8, and 10.
+- Recheck these times if ESPN reports a reschedule and adjust the universal weekly lock when needed.
 - The commissioner may move a weekly lock earlier when the schedule requires it.
 - There is one universal weekly lock; there are no team-specific locks.
 - Picks remain hidden from other players until the weekly lock and reveal simultaneously.
