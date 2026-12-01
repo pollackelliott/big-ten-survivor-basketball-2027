@@ -66,7 +66,16 @@
   picks grid, Week 1 and Week 6 schedule sheets with mini-byes and the
   commissioner-confirmed Illinois home game, closed signup/login, reset panel,
   and Rules. **Actual reset-email delivery and the recovery link remain
-  untested** without a designated test inbox.
+  untested** until a working delivery inbox and live redirect are verified.
+- A one-shot build-branch GitHub Action sent one password-reset request to the
+  commissioner email on November 30, 2026 at approximately 6:42 PM Central.
+  Supabase Auth returned HTTP 200 (request accepted); inbox receipt is pending
+  commissioner confirmation. The link must **not** be used while production
+  Pages remains undeployed. The temporary email QA workflow was removed.
+- **Launch dependency:** Supabase's default Auth email sender only delivers to
+  members of the project's organization and is heavily rate-limited. Configure
+  a custom SMTP sender before expecting password resets for ordinary players:
+  https://supabase.com/docs/guides/auth/auth-smtp
 - Security inspection: RLS is enabled for all five public tables; direct player,
   pick, and admin table access is not granted to browser roles. Supabase's
   security advisor flags intentional controlled security-definer RPCs and the
@@ -102,7 +111,8 @@
 9. [~] Rollback-only gameplay/commissioner QA, one-step signup and password
    recovery UI mocks, private browser preview, and real isolated Auth
    session/API/RLS checks passed. Still required: a *true public signup* plus
-   successful Week 1 pick under launch settings, delivery of a real password
-   reset link, and remaining full QA matrix.
+   successful Week 1 pick under launch settings, custom SMTP for player email,
+   receipt of a real password reset email and a successful reset-link test,
+   and remaining full QA matrix.
    Do not open registration or Week 1 to the public before commissioner approval.
 10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.
