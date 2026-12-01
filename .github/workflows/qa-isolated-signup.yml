@@ -6,6 +6,8 @@ on:
       - build/big-ten-basketball-2027
     paths:
       - .github/workflows/qa-isolated-signup.yml
+      - scripts/qa_local_signup.js
+      - supabase/config.toml
 
 permissions:
   contents: read
