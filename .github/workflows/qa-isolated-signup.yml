@@ -1,0 +1,42 @@
+name: QA isolated real signup and Week 1 pick
+
+on:
+  push:
+    branches:
+      - build/big-ten-basketball-2027
+    paths:
+      - .github/workflows/qa-isolated-signup.yml
+
+permissions:
+  contents: read
+
+jobs:
+  signup-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '^3'
+      - name: Install test browser and HTTP client
+        run: |
+          python -m pip install requests==2.32.5
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install chromium --with-deps
+      - name: Apply exact production schema to disposable local Supabase
+        run: |
+          mkdir -p supabase/migrations
+          cp supabase/schema.sql supabase/migrations/20261201000000_initial.sql
+          supabase start
+      - name: Run real browser signup and pick against local Auth and Postgres
+        run: node scripts/qa_local_signup.js
+      - name: Stop disposable Supabase stack
+        if: always()
+        run: supabase stop
