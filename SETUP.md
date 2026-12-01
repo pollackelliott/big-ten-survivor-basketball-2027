@@ -19,7 +19,7 @@
   SEC Basketball interactions and the exact Big Ten Football visual palette
 - Frontend local contract test passes for 160 games, 18 teams, and all mini-byes;
   a read-only local browser preview verified grid, weekly popups, rules, and closed signup
-- No production Pages deployment has occurred
+- Production Pages deployment on `main` passed ([run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46554721482)); the live site was browser-verified while registration and Week 1 remained closed.
 - Commissioner has confirmed one-step signup + Week 1 pick (same action as SEC).
   The frontend regression test covers this. Before launch, **disable Confirm email**
   in Supabase Auth; it is still ON during the closed QA stage.
@@ -72,17 +72,8 @@
   Supabase Auth returned HTTP 200, and the commissioner confirmed the email
   **arrived**. The link was not used while production Pages remains undeployed.
   The temporary email QA workflow was removed.
-- December 1, 2026 external inbox QA: a one-shot build-branch Action created a tagged, temporary, confirmed Auth user at the commissioner's authorized dotless Gmail alias and requested one real password-reset email to the production Pages redirect URL. [Action run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46559287955) succeeded with Auth HTTP 200. This **does not prove delivery**; receipt, reset-link navigation and password change await commissioner confirmation. Temporary Auth ID `6de84613-1631-4497-9450-048c717787bc` must be deleted after the test; it has no picks and is not an admin. The one-shot trigger workflow was removed to prevent repeats. All weeks remain closed and there are zero picks/finals.\n- **Launch dependency — ordinary-player password recovery:** Supabase's default
-  Auth sender is restricted to organization-team addresses and is rate-limited.
-  Commissioner receipt does not prove delivery to ordinary players. Before
-  registration opens, verify password reset through an actual non-team email
-  address and complete the link-to-new-password round trip. If necessary,
-  configure an external SMTP sender or Auth email hook, then repeat the test:
-  https://supabase.com/docs/guides/auth/auth-smtp
-  The commissioner explicitly does **not** want to buy a domain name; avoid any
-  solution that requires purchasing one. Both 2026 football projects are paused
-  and their historical delivery settings are unavailable, so do not rely on
-  assumptions about their configuration or reactivate them for this check.
+- December 1, 2026 external inbox QA: a one-shot Action created a tagged, temporary Auth user at the commissioner's approved dotless Gmail alias and requested a real reset email to the production Pages URL ([request run](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46559287955)). The commissioner confirmed **email received, link opened, and password change succeeded**. A separate guarded [cleanup Action](https://github.com/pollackelliott/big-ten-survivor-basketball-2027/actions/runs/46559784906) removed only QA user `6de84613-1631-4497-9450-048c717787bc`, and live SQL verified **0 temporary Auth/profile rows, 1 commissioner Auth user, 0 picks, 0 finals, 160 games, Week 1 closed**. Both one-shot triggers were removed after use.
+- Email-delivery limitation: Google's dotted and dotless Gmail addresses share one underlying mailbox. This test proves the working recovery round-trip for the alternate Auth email string, but **does not prove deliverability to an unrelated provider/inbox**. A completely independent non-organization address is still recommended before opening registration, given Supabase's default sender restrictions; configure external SMTP or an Auth email hook only if testing establishes a need. The commissioner does not want to buy a domain and no such purchase is planned.
 - Score-sync safeguards now reject ESPN final results whose declared winner
   disagrees with the score, validate the reversed February 5 fixture through
   the complete parse/match/write pipeline, and test idempotence and skipping
@@ -131,9 +122,8 @@
 9. [~] Rollback-only gameplay/commissioner QA, one-step signup and password
    recovery UI mocks, private browser preview, and real isolated Auth
    session/API/RLS checks passed. Still required: a *true public signup* plus
-   successful Week 1 pick under launch settings, proven ordinary-player email
-   delivery (with external email service if needed, without buying a domain),
-   a successful real reset-link/new-password test, and remaining full QA matrix.
-   Commissioner-only reset-email delivery has already been confirmed.
+   successful Week 1 pick under launch settings, an independent-mailbox email
+   delivery check if feasible (Gmail dotless-alias end-to-end recovery passed),
+   and remaining full QA matrix.
    Do not open registration or Week 1 to the public before commissioner approval.
-10. Merge to `main`, enable production Pages, and only then open Week 1 on commissioner approval.
+10. [x] Merge approved build to `main` and deploy the **closed** GitHub Pages site.\n11. [ ] Open registration and Week 1 only on explicit commissioner approval after final launch QA.
