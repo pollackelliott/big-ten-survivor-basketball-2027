@@ -65,10 +65,13 @@
   .mini-bye-chip{display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px;border:1px solid rgba(255,255,255,.12);}
 
   /* Optional immersive view; the regular grid is intentionally unchanged. */
-  html.grid-expanded,body.grid-expanded{overflow:hidden;height:100%;overscroll-behavior:none;}
-  .grid-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-  .grid-actions .grid-hint{margin:0;}
-  .full-grid-trigger{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:34px;padding:7px 11px;background:var(--panel);border:1px solid var(--hair);border-radius:9px;color:var(--text);font:700 12px var(--body);cursor:pointer;}
+  html.grid-expanded,body.grid-expanded{overflow:hidden;height:100%;overscroll-behavior:none;background:var(--bg-2);}
+  body.grid-expanded::before,body.grid-expanded .wrap{visibility:hidden;}
+  .grid-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding:0 2px;}
+  .grid-actions .grid-hint{margin:0;font-size:10px;}
+  .grid-action-separator{font-size:11px;color:var(--text-faint);}
+  .full-grid-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:28px;padding:3px 2px;background:transparent;border:0;border-bottom:1px solid var(--text-dim);border-radius:0;color:var(--text);font:700 10.5px var(--body);cursor:pointer;}
+  .full-grid-trigger::after{content:'';position:absolute;inset:-7px -6px;}
   .full-grid-trigger:focus-visible,.full-grid-view button:focus-visible,.full-grid-view input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
   .full-grid-view{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--bg-2);color:var(--text);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
   .full-grid-view[hidden]{display:none;}
@@ -310,7 +313,7 @@ function renderGrid(){
     return '<tr class="placeholder-row" aria-hidden="true"><td class="name-cell">&nbsp;</td><td class="strike-cell">&nbsp;</td>'+cells+'</tr>';
   }).join('');
   const rows=playerRows+placeholderRows;
-  document.getElementById('view-grid').innerHTML='<div class="grid-actions"><div class="grid-hint">Tap a player or week for details</div><button type="button" class="full-grid-trigger" id="openFullGrid" aria-haspopup="dialog">⛶ Full Grid</button></div><div class="grid-wrap"><table class="grid"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  document.getElementById('view-grid').innerHTML='<div class="grid-actions"><div class="grid-hint">Tap a player or week for details</div><span class="grid-action-separator" aria-hidden="true">·</span><button type="button" class="full-grid-trigger" id="openFullGrid" aria-haspopup="dialog">⛶ Full Grid</button></div><div class="grid-wrap"><table class="grid"><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   document.querySelectorAll('#view-grid .name-cell').forEach(function(el){el.addEventListener('click',function(){openPlayer(el.dataset.player);});});
   document.querySelectorAll('#view-grid th.wk-head').forEach(function(el){el.addEventListener('click',function(){openWeek(Number(el.dataset.week));});});
   document.querySelectorAll('#view-grid td.pick').forEach(function(el){el.addEventListener('click',function(){openWeek(Number(el.dataset.week));});});
