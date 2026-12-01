@@ -41,7 +41,8 @@ A team with only one game is a **mini-bye** team and is ineligible to be picked.
 - Week 1 remains closed until the commissioner explicitly opens it.
 - Week 1 locks Saturday, January 2, 2027 at 10:59 AM Central.
 - Weeks 2-10 normally open Monday at 5:00 AM Central.
-- Weeks 2-10 normally lock Tuesday at 4:59 PM Central.
+- Weeks 2-10 normally lock Tuesday at 5:59 PM Central, except where an earlier game requires a commissioner-adjusted universal lock.
+- For the 2027 scheduled Tuesday tipoffs, Weeks 2, 3, 5, 6, 7, and 9 use an earlier 4:59 PM Central lock; Weeks 4, 8, and 10 use 5:59 PM.
 - The commissioner may move a weekly lock earlier when the schedule requires it.
 - There is one universal weekly lock; there are no team-specific locks.
 - Picks remain hidden from other players until the weekly lock and reveal simultaneously.
