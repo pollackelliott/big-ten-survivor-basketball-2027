@@ -280,6 +280,22 @@ def same_field(key: str, stored: object, incoming: object) -> bool:
 def sync_game(
     game: dict, event: dict, dry_run: bool = False, times_only: bool = False
 ) -> bool:
+    if not times_only and event["is_final"]:
+        away_score = event.get("away_score")
+        home_score = event.get("home_score")
+        if away_score is None or home_score is None or away_score == home_score:
+            raise RuntimeError(
+                f"ESPN marked {game['away']} @ {game['home']} final "
+                "without two non-tied scores"
+            )
+        expected_winner = game["away"] if away_score > home_score else game["home"]
+        if event.get("winner") != expected_winner:
+            raise RuntimeError(
+                f"ESPN final winner disagrees with scores for "
+                f"{game['away']} @ {game['home']}: "
+                f"expected {expected_winner}, got {event.get('winner')}"
+            )
+
     if times_only:
         # A preseason metadata pass must not write scores or result states.
         if not event.get("tipoff_at"):
@@ -305,11 +321,6 @@ def sync_game(
     )
     if not changed:
         return False
-
-    if event["is_final"] and event["winner"] is None:
-        raise RuntimeError(
-            f"ESPN marked {game['away']} @ {game['home']} final without a non-tied winner"
-        )
 
     if dry_run:
         print(

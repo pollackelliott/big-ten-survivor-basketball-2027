@@ -1,5 +1,5 @@
 import importlib.util
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -154,6 +154,89 @@ class ScoreSyncTests(unittest.TestCase):
             patch_game.assert_called_once()
             self.assertEqual(patch_game.call_args.args[0], 42)
             self.assertEqual(patch_game.call_args.args[1]["winner"], "Illinois")
+
+    def test_reversed_illinois_fixture_full_score_update_is_correct(self):
+        # Follow a real ESPN event all the way to the DB write payload. ESPN
+        # reversed this one venue; canonical away/home and scores must survive.
+        game = {
+            "id": 88, "week": 6, "slot": "weekend",
+            "scheduled_date": "2027-02-05",
+            "away": "Michigan State", "home": "Illinois",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        raw = {
+            "id": "espn-reversed-fixture", "date": "2027-02-06T01:00:00Z",
+            "competitions": [{
+                "competitors": [
+                    {"homeAway": "home", "team": {"location": "Michigan State"}, "score": "74"},
+                    {"homeAway": "away", "team": {"location": "Illinois"}, "score": "85"},
+                ],
+                "status": {"type": {"completed": True}},
+            }],
+        }
+        event = score_sync.match_game(game, {date(2027, 2, 5): [score_sync.parse_event(raw)]})
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertTrue(score_sync.sync_game(game, event))
+            payload = patch_game.call_args.args[1]
+            self.assertEqual(payload["away_score"], 74)
+            self.assertEqual(payload["home_score"], 85)
+            self.assertEqual(payload["winner"], "Illinois")
+            self.assertTrue(payload["is_final"])
+
+    def test_completed_result_with_identical_scores_is_idempotent(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": "2027-01-06T00:00:00+00:00",
+            "away_score": 78, "home_score": 71,
+            "winner": "Illinois", "is_final": True,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00Z",
+            "away_score": 78, "home_score": 71,
+            "winner": "Illinois", "is_final": True,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            self.assertFalse(score_sync.sync_game(game, event))
+            patch_game.assert_not_called()
+
+    def test_routine_sync_skips_fully_recorded_final_games(self):
+        # A commissioner's correction to a completed game is not overwritten
+        # by the normal scheduled updater. Manual --all remains explicit.
+        finalized = {
+            "scheduled_date": "2027-01-05", "is_final": True,
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": 65, "home_score": 72,
+        }
+        upcoming = {
+            "scheduled_date": "2027-01-07", "is_final": False,
+            "tipoff_at": None, "away_score": None, "home_score": None,
+        }
+
+        class OnGameDay(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2027, 1, 6, 12, 0, tzinfo=tz)
+
+        with patch.object(score_sync, "supabase_get", return_value=[finalized, upcoming]):
+            with patch.object(score_sync, "datetime", OnGameDay):
+                self.assertEqual(score_sync.relevant_games(None, False), [upcoming])
+
+    def test_rejects_final_winner_disagreeing_with_scores(self):
+        game = {
+            "id": 42, "week": 2, "away": "Illinois", "home": "Iowa",
+            "tipoff_at": None, "away_score": None, "home_score": None,
+            "winner": None, "is_final": False,
+        }
+        event = {
+            "tipoff_at": "2027-01-06T00:00:00Z",
+            "away_score": 78, "home_score": 71,
+            "winner": "Iowa", "is_final": True,
+        }
+        with patch.object(score_sync, "supabase_patch_game") as patch_game:
+            with self.assertRaisesRegex(RuntimeError, "winner disagrees with scores"):
+                score_sync.sync_game(game, event)
+            patch_game.assert_not_called()
 
     def test_rejects_final_tie_before_write(self):
         game = {
