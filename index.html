@@ -107,10 +107,12 @@
   /* Weekly popup: compact unrevealed selections and an explicit schedule jump. */
   .week-selection-compact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:8px;}
   .week-selection-compact h3{margin:0;}
+  .week-section.week-selection-section h3{font-size:13px;}
+  .week-schedule-divider{height:0;border-top:1px solid var(--hair);margin:4px 20px 0;}
   .week-selection-status{font-size:12.5px;color:var(--text-dim);text-align:right;}
   .week-game-section{padding-top:12px;}
   .week-slot-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px;}
-  .week-slot-heading .slot-label{margin:0;}
+  .week-slot-heading .slot-label{margin:0;font-size:13px;}
   .week-jump{appearance:none;background:none;border:0;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:5px 0;text-align:right;white-space:nowrap;}
   .week-jump:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:3px;}
 </style>
@@ -480,7 +482,7 @@ function openWeek(week){
   const counts={};rows.forEach(function(r){counts[r.team]=(counts[r.team]||0)+1;});
   const now=new Date(),opens=weekOpenTime(week),deadline=weekDeadline(week);
   const revealed=!!(deadline&&now>=deadline);
-  let picks=rows.length?'<div class="week-section"><h3>Selections</h3>':'<div class="week-section week-selection-compact"><h3>Selections</h3>';
+  let picks=rows.length?'<div class="week-section week-selection-section"><h3>Selections</h3>':'<div class="week-section week-selection-section week-selection-compact"><h3>Selections</h3>';
   if(!rows.length)picks+='<div class="week-selection-status">'+(revealed?'No selections to display.':(!opens||now<opens?'Picks not yet open':'Picks hidden'))+'</div>';
   else Object.keys(counts).sort().forEach(function(team){picks+='<div class="pickstat-row"><span class="team-dot" style="--tc:'+teamColor(team)+';--tc2:'+teamSecondaryColor(team)+'"></span><div class="pickstat-name">'+esc(teamDisplay(team))+' <span class="opponent-context">'+esc(teamScheduleText(week,team))+'</span></div><div class="pickstat-count">'+counts[team]+'</div></div>';});
   picks+='</div>';
@@ -507,7 +509,7 @@ function openWeek(week){
   });
   const note=info&&info.lock_note?'<div class="current-pick-banner" style="margin:12px 20px 0">'+esc(info.lock_note)+'</div>':'';
   const miniByes=miniByeHTML(week);
-  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Week '+week+'</div></div>'+note+picks+miniByes+games;
+  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Week '+week+'</div></div>'+note+picks+(games?'<div class="week-schedule-divider" aria-hidden="true"></div>':'')+miniByes+games;
   const jump=document.getElementById('jumpToWeekendGames');
   if(jump)jump.addEventListener('click',function(){
     const target=document.getElementById('weekendGames'),scroll=document.getElementById('sheetScroll');
