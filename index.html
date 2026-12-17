@@ -103,6 +103,16 @@
   .full-grid-table table.grid td.strike-cell{font-size:10px;}
   .full-grid-table table.grid tr.placeholder-row td{height:31px;}
 
+
+  /* Weekly popup: compact unrevealed selections and an explicit schedule jump. */
+  .week-selection-compact{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:8px;}
+  .week-selection-compact h3{margin:0;}
+  .week-selection-status{font-size:12.5px;color:var(--text-dim);text-align:right;}
+  .week-game-section{padding-top:12px;}
+  .week-slot-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px;}
+  .week-slot-heading .slot-label{margin:0;}
+  .week-jump{appearance:none;background:none;border:0;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:5px 0;text-align:right;white-space:nowrap;}
+  .week-jump:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:3px;}
 </style>
 </head>
 <body>
@@ -468,16 +478,18 @@ function gameLine(g){
 function openWeek(week){
   const info=weekInfo(week),rows=BOARD_ROWS.filter(function(r){return r.week===week&&r.revealed&&r.team;});
   const counts={};rows.forEach(function(r){counts[r.team]=(counts[r.team]||0)+1;});
-  let picks='<div class="week-section"><h3>Selections</h3>';
-  if(!rows.length)picks+='<div class="empty">'+((weekDeadline(week)&&new Date()<weekDeadline(week))?'Picks hidden':'No selections to display.')+'</div>';
+  const now=new Date(),opens=weekOpenTime(week),deadline=weekDeadline(week);
+  const revealed=!!(deadline&&now>=deadline);
+  let picks=rows.length?'<div class="week-section"><h3>Selections</h3>':'<div class="week-section week-selection-compact"><h3>Selections</h3>';
+  if(!rows.length)picks+='<div class="week-selection-status">'+(revealed?'No selections to display.':(!opens||now<opens?'Picks not yet open':'Picks hidden'))+'</div>';
   else Object.keys(counts).sort().forEach(function(team){picks+='<div class="pickstat-row"><span class="team-dot" style="--tc:'+teamColor(team)+';--tc2:'+teamSecondaryColor(team)+'"></span><div class="pickstat-name">'+esc(teamDisplay(team))+' <span class="opponent-context">'+esc(teamScheduleText(week,team))+'</span></div><div class="pickstat-count">'+counts[team]+'</div></div>';});
   picks+='</div>';
-  const revealed=!!(weekDeadline(week)&&new Date()>=weekDeadline(week));
   const pickCount=function(team){return counts[team]||0;};
   const gameAlphaName=function(g){
     return [g.away,g.home].slice().sort(function(a,b){return a.localeCompare(b);})[0];
   };
   let games='';
+  const hasWeekend=weekGames(week).some(function(g){return g.slot==='weekend';});
   ['midweek','weekend'].forEach(function(slot){
     const gs=weekGames(week).filter(function(g){return g.slot===slot;}).sort(function(a,b){
       if(revealed){
@@ -489,11 +501,20 @@ function openWeek(week){
       return (a.away+' @ '+a.home).localeCompare(b.away+' @ '+b.home);
     });
     if(!gs.length)return;
-    games+='<div class="week-section"><div class="slot-label">'+(slot==='midweek'?'MIDWEEK':'WEEKEND')+'</div>'+gs.map(gameLine).join('')+'</div>';
+    const isMidweek=slot==='midweek';
+    const jump=isMidweek&&hasWeekend?'<button type="button" class="week-jump" id="jumpToWeekendGames" aria-controls="weekendGames">Weekend games ↓</button>':'';
+    games+='<div class="week-section week-game-section"'+(isMidweek?'':' id="weekendGames" tabindex="-1"')+'><div class="week-slot-heading"><div class="slot-label">'+(isMidweek?'MIDWEEK':'WEEKEND')+'</div>'+jump+'</div>'+gs.map(gameLine).join('')+'</div>';
   });
   const note=info&&info.lock_note?'<div class="current-pick-banner" style="margin:12px 20px 0">'+esc(info.lock_note)+'</div>':'';
   const miniByes=miniByeHTML(week);
   document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Week '+week+'</div></div>'+note+picks+miniByes+games;
+  const jump=document.getElementById('jumpToWeekendGames');
+  if(jump)jump.addEventListener('click',function(){
+    const target=document.getElementById('weekendGames'),scroll=document.getElementById('sheetScroll');
+    if(!target||!scroll)return;
+    target.focus({preventScroll:true});
+    scroll.scrollTop+=target.getBoundingClientRect().top-scroll.getBoundingClientRect().top;
+  });
   showSheet();
 }
 
