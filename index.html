@@ -115,6 +115,21 @@
   .week-slot-heading .slot-label{margin:0;font-size:13px;}
   .week-jump{appearance:none;background:none;border:0;color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:5px 0;text-align:right;white-space:nowrap;}
   .week-jump:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:3px;}
+
+  /* Commissioner popup: fit native datetime fields to the same inset as other inputs. */
+  .admin-window-grid{grid-template-columns:minmax(0,1fr);}
+  .admin-window-grid>*{min-width:0;max-width:100%;box-sizing:border-box;}
+  .admin-window-grid label{display:block;min-width:0;}
+  .admin-window-grid input[type="datetime-local"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;appearance:none;-webkit-appearance:none;}
+  .admin-week-controls{border-top:1px solid var(--hair);margin-top:16px;}
+  .admin-week-controls .admin-window-grid{margin-bottom:8px;}
+  .admin-email-tools{margin:0 0 6px;}
+  .admin-email-msg{font-size:11px;color:var(--text-dim);min-height:16px;margin:0 0 4px;}
+  .admin-row .admin-name-copy{flex:1 1 0;min-width:0;width:auto;background:none;border:0;border-radius:4px;color:var(--text);font:inherit;font-weight:700;text-align:left;padding:5px 0;white-space:normal;overflow-wrap:anywhere;cursor:pointer;}
+  .admin-row .admin-name-copy:disabled{cursor:default;opacity:.65;}
+  .admin-row .admin-name-copy:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .admin-row select.admin-pick{flex:0 1 46%;width:46%;max-width:178px;min-width:0;}
+  .admin-row .admin-del{flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -139,6 +154,7 @@ const APP_CONFIG=window.SURVIVOR_APP_CONFIG||{};const SUPABASE_URL=APP_CONFIG.su
 let IDENTITY=null,PASSWORD_RECOVERY_ACTIVE=false;
 let GAMES=[],WEEKS_DATA=[],PLAYERS_RAW=[],BOARD_ROWS=[],MY_PICKS=[],MY_PROFILE=null;
 let ALL_PLAYERS=[],CURRENT_WEEK=1,POOL_END_WEEK=null,POOL_WINNER_ID=null,ADMIN_CACHE=null;
+let ADMIN_EMAILS=new Map(),ADMIN_EMAIL_ERROR=false,ADMIN_OWNER=null,ADMIN_REQUEST=0;
 
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(ch){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];});}
 function weekInfo(w){return WEEKS_DATA.find(function(x){return x.week===w;})||null;}
@@ -641,38 +657,83 @@ function showPasswordResetPanel(){
 }
 
 function showSheet(){document.getElementById('sheetScroll').scrollTop=0;document.getElementById('overlay').classList.add('open');document.getElementById('sheet').classList.add('open');document.documentElement.classList.add('lock-scroll');}
-function closeSheet(){document.getElementById('overlay').classList.remove('open');document.getElementById('sheet').classList.remove('open');document.documentElement.classList.remove('lock-scroll');}
+function closeSheet(){clearAdminRoster();document.getElementById('overlay').classList.remove('open');document.getElementById('sheet').classList.remove('open');document.documentElement.classList.remove('lock-scroll');}
 document.getElementById('closeSheet').addEventListener('click',closeSheet);
 document.getElementById('overlay').addEventListener('click',closeSheet);
 
+
+function clearAdminRoster(){
+  ADMIN_REQUEST++;
+  ADMIN_OWNER=null;ADMIN_CACHE=null;ADMIN_EMAILS.clear();ADMIN_EMAIL_ERROR=false;
+}
+async function copyAdminText(value){
+  if(!value)throw new Error('No email address is available.');
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+    await navigator.clipboard.writeText(value);
+    return;
+  }
+  const field=document.createElement('textarea');
+  field.value=value;field.setAttribute('readonly','');field.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none;font-size:16px;';
+  document.body.appendChild(field);
+  const previous=document.activeElement;
+  try{field.focus();field.select();field.setSelectionRange(0,field.value.length);if(!document.execCommand('copy'))throw new Error('Clipboard access is unavailable.');}
+  finally{field.remove();if(previous&&previous.focus)previous.focus({preventScroll:true});}
+}
+async function copyAdminEmails(button,playerId){
+  if(!IDENTITY||ADMIN_OWNER!==IDENTITY.id)return;
+  const addresses=playerId?[ADMIN_EMAILS.get(playerId)].filter(Boolean):Array.from(new Set(ADMIN_EMAILS.values()));
+  if(!addresses.length)return;
+  const label=button.textContent;
+  try{
+    await copyAdminText(addresses.join(', '));
+    if(!button.isConnected)return;
+    button.textContent=playerId?'Copied ✓':'Copied '+addresses.length+' emails ✓';
+    button.disabled=true;
+    setTimeout(function(){if(button.isConnected){button.textContent=label;button.disabled=false;}},1600);
+  }catch(err){alert('Could not copy the email address'+(playerId?'':'es')+'. Please try again.');}
+}
+async function loadAdminWeek(week,owner,request){
+  const results=await Promise.all([sb.rpc('admin_get_all_picks'),sb.rpc('admin_get_player_emails')]);
+  if(request!==ADMIN_REQUEST||!IDENTITY||IDENTITY.id!==owner)return;
+  if(results[0].error){clearAdminRoster();alert('This signed-in account is not a commissioner.');return;}
+  ADMIN_OWNER=owner;
+  ADMIN_CACHE=results[0].data||[];
+  ADMIN_EMAIL_ERROR=!!results[1].error;
+  ADMIN_EMAILS=new Map((results[1].error?[]:results[1].data||[]).filter(function(e){return e.player_id&&e.email;}).map(function(e){return [e.player_id,e.email];}));
+  renderAdminWeek(week);
+}
 async function openAdminSheet(){
   if(!IDENTITY){
     document.querySelector('.tab[data-tab="mypick"]').click();
     closeSheet();return;
   }
-  const r=await sb.rpc('admin_get_all_picks');
-  if(r.error){alert('This signed-in account is not a commissioner.');return;}
-  ADMIN_CACHE=r.data||[];
-  let week=CURRENT_WEEK;
-  renderAdminWeek(week);
+  clearAdminRoster();
+  const owner=IDENTITY.id,request=ADMIN_REQUEST;
+  await loadAdminWeek(CURRENT_WEEK,owner,request);
 }
 function renderAdminWeek(week){
+  if(!IDENTITY||ADMIN_OWNER!==IDENTITY.id)return;
+  const owner=ADMIN_OWNER,request=ADMIN_REQUEST;
   const info=weekInfo(week),picks=(ADMIN_CACHE||[]).filter(function(p){return p.week===week;});
   const options=CONFERENCE_TEAMS.filter(function(t){return teamIsEligibleLocal(week,t);}).sort();
   let rows='';
   ALL_PLAYERS.forEach(function(p){
     const pk=picks.find(function(x){return x.player_id===p.id;});
-    rows+='<div class="admin-row"><div class="an">'+esc(p.name)+'</div><select class="admin-pick" data-pid="'+p.id+'" data-week="'+week+'"><option value="">—</option>'+options.map(function(t){return '<option value="'+esc(t)+'" '+(pk&&pk.team===t?'selected':'')+'>'+esc(teamDisplay(t))+'</option>';}).join('')+'</select>'+(pk?'<button class="admin-del" data-pid="'+p.id+'" data-week="'+week+'">Delete</button>':'<span class="admin-del-spacer"></span>')+'</div>';
+    rows+='<div class="admin-row"><button type="button" class="an admin-name-copy" data-pid="'+esc(p.id)+'" aria-label="Copy email for '+esc(p.name)+'"'+(ADMIN_EMAILS.has(p.id)?'':' disabled')+'>'+esc(p.name)+'</button><select class="admin-pick" data-pid="'+p.id+'" data-week="'+week+'"><option value="">—</option>'+options.map(function(t){return '<option value="'+esc(t)+'" '+(pk&&pk.team===t?'selected':'')+'>'+esc(teamDisplay(t))+'</option>';}).join('')+'</select>'+(pk?'<button class="admin-del" data-pid="'+p.id+'" data-week="'+week+'">Delete</button>':'<span class="admin-del-spacer"></span>')+'</div>';
   });
-  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Commissioner</div></div><div class="week-section"><h3>Week Controls</h3><div class="admin-window-grid"><select id="adminWeek">'+Array.from({length:WEEKS},function(_,i){return '<option value="'+(i+1)+'" '+(i+1===week?'selected':'')+'>Week '+(i+1)+'</option>';}).join('')+'</select><label class="hint">Opens (Central)<input type="datetime-local" id="adminOpen" value="'+toLocalInput(info&&info.opens_at)+'"></label><label class="hint">Locks (Central)<input type="datetime-local" id="adminLock" value="'+toLocalInput(info&&info.locks_at)+'"></label><input type="text" id="adminNote" placeholder="Optional lock note" value="'+esc(info&&info.lock_note||'')+'"><button class="btn" id="saveWeekWindow">Save Week Window</button></div><h3>Player Picks</h3>'+rows+'</div>';
+  const emailHelp=ADMIN_EMAIL_ERROR?'Email addresses could not be loaded. Reopen Commissioner to try again.':'Tap a player name to copy their email.';
+  const emailTools='<div class="admin-email-tools"><button type="button" class="btn secondary" id="adminCopyAllEmails"'+(ADMIN_EMAILS.size?'':' disabled')+'>Copy All Emails</button></div><div class="admin-email-msg" role="status">'+esc(emailHelp)+'</div>';
+  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Commissioner</div></div><div class="week-section"><h3>Player Picks · Week '+week+'</h3>'+emailTools+rows+'</div><div class="week-section admin-week-controls"><h3>Week Controls</h3><div class="admin-window-grid"><select id="adminWeek">'+Array.from({length:WEEKS},function(_,i){return '<option value="'+(i+1)+'" '+(i+1===week?'selected':'')+'>Week '+(i+1)+'</option>';}).join('')+'</select><label class="hint">Opens (Central)<input type="datetime-local" id="adminOpen" value="'+toLocalInput(info&&info.opens_at)+'"></label><label class="hint">Locks (Central)<input type="datetime-local" id="adminLock" value="'+toLocalInput(info&&info.locks_at)+'"></label><input type="text" id="adminNote" placeholder="Optional lock note" value="'+esc(info&&info.lock_note||'')+'"><button class="btn" id="saveWeekWindow">Save Week Window</button></div></div>';
+  document.getElementById('adminCopyAllEmails').addEventListener('click',function(){copyAdminEmails(this,null);});
+  document.querySelectorAll('.admin-name-copy').forEach(function(button){button.addEventListener('click',function(){copyAdminEmails(button,button.dataset.pid);});});
   showSheet();
   document.getElementById('adminWeek').addEventListener('change',function(){renderAdminWeek(Number(this.value));});
   document.getElementById('saveWeekWindow').addEventListener('click',async function(){
     const open=document.getElementById('adminOpen').value,lock=document.getElementById('adminLock').value,note=document.getElementById('adminNote').value;
-    try{const rr=await sb.rpc('admin_set_week_window',{p_week:week,p_opens_at:open?chicagoInputToISO(open):null,p_locks_at:chicagoInputToISO(lock),p_note:note||null});if(rr.error)throw rr.error;await refreshAll();const ar=await sb.rpc('admin_get_all_picks');ADMIN_CACHE=ar.data||[];renderAdminWeek(week);}catch(err){alert(err.message||err);}
+    try{const rr=await sb.rpc('admin_set_week_window',{p_week:week,p_opens_at:open?chicagoInputToISO(open):null,p_locks_at:chicagoInputToISO(lock),p_note:note||null});if(rr.error)throw rr.error;await refreshAll();await loadAdminWeek(week,owner,request);}catch(err){alert(err.message||err);}
   });
-  document.querySelectorAll('.admin-pick').forEach(function(sel){sel.addEventListener('change',async function(){if(!sel.value)return;const rr=await sb.rpc('admin_set_pick',{p_player_id:sel.dataset.pid,p_week:Number(sel.dataset.week),p_team:sel.value,p_note:'edited by commissioner'});if(rr.error)alert(rr.error.message);else{await refreshAll();const ar=await sb.rpc('admin_get_all_picks');ADMIN_CACHE=ar.data||[];renderAdminWeek(week);}});});
-  document.querySelectorAll('.admin-del').forEach(function(btn){btn.addEventListener('click',async function(){if(!confirm('Delete this pick?'))return;const rr=await sb.rpc('admin_delete_pick',{p_player_id:btn.dataset.pid,p_week:Number(btn.dataset.week)});if(rr.error)alert(rr.error.message);else{await refreshAll();const ar=await sb.rpc('admin_get_all_picks');ADMIN_CACHE=ar.data||[];renderAdminWeek(week);}});});
+  document.querySelectorAll('.admin-pick').forEach(function(sel){sel.addEventListener('change',async function(){if(!sel.value)return;const rr=await sb.rpc('admin_set_pick',{p_player_id:sel.dataset.pid,p_week:Number(sel.dataset.week),p_team:sel.value,p_note:'edited by commissioner'});if(rr.error)alert(rr.error.message);else{await refreshAll();await loadAdminWeek(week,owner,request);}});});
+  document.querySelectorAll('.admin-del').forEach(function(btn){btn.addEventListener('click',async function(){if(!confirm('Delete this pick?'))return;const rr=await sb.rpc('admin_delete_pick',{p_player_id:btn.dataset.pid,p_week:Number(btn.dataset.week)});if(rr.error)alert(rr.error.message);else{await refreshAll();await loadAdminWeek(week,owner,request);}});});
 }
 
 document.getElementById('commishLink').addEventListener('click',openAdminSheet);
@@ -688,6 +749,8 @@ async function refreshAll(){
   renderGrid();renderPlayers();renderMyPick();
 }
 sb.auth.onAuthStateChange(function(event,session){
+  if(ADMIN_OWNER&&(!session||session.user.id!==ADMIN_OWNER))closeSheet();
+  else if(!session||!IDENTITY||session.user.id!==IDENTITY.id)clearAdminRoster();
   if(event==='PASSWORD_RECOVERY'){PASSWORD_RECOVERY_ACTIVE=true;IDENTITY=session?{id:session.user.id,email:session.user.email}:null;showPasswordResetPanel();return;}
   IDENTITY=session?{id:session.user.id,email:session.user.email}:null;
   if(event!=='INITIAL_SESSION')refreshAll();
