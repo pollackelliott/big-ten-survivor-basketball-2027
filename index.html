@@ -130,6 +130,11 @@
   .admin-row .admin-name-copy:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
   .admin-row select.admin-pick{flex:0 1 46%;width:46%;max-width:178px;min-width:0;}
   .admin-row .admin-del{flex-shrink:0;}
+  .admin-pick-tally{width:100%;border-collapse:collapse;font-size:12px;color:var(--text);}
+  .admin-pick-tally th,.admin-pick-tally td{padding:6px 0;text-align:left;border-bottom:1px solid var(--hair);}
+  .admin-pick-tally th{font-weight:700;color:var(--text-dim);}
+  .admin-pick-tally th:last-child,.admin-pick-tally td:last-child{text-align:right;font-variant-numeric:tabular-nums;}
+  .admin-pick-tally tr:last-child td{border-bottom:0;}
 </style>
 </head>
 <body>
@@ -711,19 +716,31 @@ async function openAdminSheet(){
   const owner=IDENTITY.id,request=ADMIN_REQUEST;
   await loadAdminWeek(CURRENT_WEEK,owner,request);
 }
+function adminPickTallyHTML(counts){
+  const entries=Array.from(counts.entries()).sort(function(a,b){
+    return b[1]-a[1]||a[0].localeCompare(b[0],undefined,{sensitivity:'base'});
+  });
+  const body=entries.length?entries.map(function(entry){
+    return '<tr><td>'+esc(teamDisplay(entry[0]))+'</td><td>'+entry[1]+'</td></tr>';
+  }).join(''):'<tr><td colspan="2">No picks yet.</td></tr>';
+  return '<div class="week-section"><h3>Pick Totals</h3><table class="admin-pick-tally" aria-label="Team pick totals"><thead><tr><th scope="col">Team</th><th scope="col">Picks</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+}
 function renderAdminWeek(week){
   if(!IDENTITY||ADMIN_OWNER!==IDENTITY.id)return;
   const owner=ADMIN_OWNER,request=ADMIN_REQUEST;
   const info=weekInfo(week),picks=(ADMIN_CACHE||[]).filter(function(p){return p.week===week;});
   const options=CONFERENCE_TEAMS.filter(function(t){return teamIsEligibleLocal(week,t);}).sort();
   let rows='';
-  ALL_PLAYERS.forEach(function(p){
+  const counts=new Map();
+  const players=ALL_PLAYERS.slice().sort(function(a,b){return comparePlayerNames(a.name,b.name);});
+  players.forEach(function(p){
     const pk=picks.find(function(x){return x.player_id===p.id;});
+    if(pk&&pk.team)counts.set(pk.team,(counts.get(pk.team)||0)+1);
     rows+='<div class="admin-row"><button type="button" class="an admin-name-copy" data-pid="'+esc(p.id)+'" aria-label="Copy email for '+esc(p.name)+'"'+(ADMIN_EMAILS.has(p.id)?'':' disabled')+'>'+esc(p.name)+'</button><select class="admin-pick" data-pid="'+p.id+'" data-week="'+week+'"><option value="">—</option>'+options.map(function(t){return '<option value="'+esc(t)+'" '+(pk&&pk.team===t?'selected':'')+'>'+esc(teamDisplay(t))+'</option>';}).join('')+'</select>'+(pk?'<button class="admin-del" data-pid="'+p.id+'" data-week="'+week+'">Delete</button>':'<span class="admin-del-spacer"></span>')+'</div>';
   });
   const emailHelp=ADMIN_EMAIL_ERROR?'Email addresses could not be loaded. Reopen Commissioner to try again.':'Tap a player name to copy their email.';
   const emailTools='<div class="admin-email-tools"><button type="button" class="btn secondary" id="adminCopyAllEmails"'+(ADMIN_EMAILS.size?'':' disabled')+'>Copy All Emails</button></div><div class="admin-email-msg" role="status">'+esc(emailHelp)+'</div>';
-  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Commissioner</div></div><div class="week-section"><h3>Player Picks · Week '+week+'</h3>'+emailTools+rows+'</div><div class="week-section admin-week-controls"><h3>Week Controls</h3><div class="admin-window-grid"><select id="adminWeek">'+Array.from({length:WEEKS},function(_,i){return '<option value="'+(i+1)+'" '+(i+1===week?'selected':'')+'>Week '+(i+1)+'</option>';}).join('')+'</select><label class="hint">Opens (Central)<input type="datetime-local" id="adminOpen" value="'+toLocalInput(info&&info.opens_at)+'"></label><label class="hint">Locks (Central)<input type="datetime-local" id="adminLock" value="'+toLocalInput(info&&info.locks_at)+'"></label><input type="text" id="adminNote" placeholder="Optional lock note" value="'+esc(info&&info.lock_note||'')+'"><button class="btn" id="saveWeekWindow">Save Week Window</button></div></div>';
+  document.getElementById('sheetContent').innerHTML='<div class="sheet-head"><div class="name">Commissioner</div></div><div class="week-section"><h3>Player Picks · Week '+week+'</h3>'+emailTools+rows+'</div>'+adminPickTallyHTML(counts)+'<div class="week-section admin-week-controls"><h3>Week Controls</h3><div class="admin-window-grid"><select id="adminWeek">'+Array.from({length:WEEKS},function(_,i){return '<option value="'+(i+1)+'" '+(i+1===week?'selected':'')+'>Week '+(i+1)+'</option>';}).join('')+'</select><label class="hint">Opens (Central)<input type="datetime-local" id="adminOpen" value="'+toLocalInput(info&&info.opens_at)+'"></label><label class="hint">Locks (Central)<input type="datetime-local" id="adminLock" value="'+toLocalInput(info&&info.locks_at)+'"></label><input type="text" id="adminNote" placeholder="Optional lock note" value="'+esc(info&&info.lock_note||'')+'"><button class="btn" id="saveWeekWindow">Save Week Window</button></div></div>';
   document.getElementById('adminCopyAllEmails').addEventListener('click',function(){copyAdminEmails(this,null);});
   document.querySelectorAll('.admin-name-copy').forEach(function(button){button.addEventListener('click',function(){copyAdminEmails(button,button.dataset.pid);});});
   showSheet();
