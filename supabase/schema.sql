@@ -1002,3 +1002,38 @@ grant execute on function public.week_is_complete(integer) to anon, authenticate
 grant execute on function public.team_is_eligible(integer, text) to anon, authenticated;
 grant execute on function public.team_week_record(integer, text) to anon, authenticated;
 grant execute on function public.pick_week_status(integer, text) to anon, authenticated;
+
+-- Commissioner-only roster email lookup (registered pool participants only).
+create or replace function private.admin_player_email_rows()
+returns table(player_id uuid, email text)
+language plpgsql
+stable security definer
+set search_path = ''
+as $function$
+begin
+  if (select auth.uid()) is null or not private.is_admin() then
+    raise exception 'not authorized' using errcode = '42501';
+  end if;
+  return query
+  select p.id, btrim(u.email::text)
+  from public.players p
+  join auth.users u on u.id = p.id
+  where private.is_participant(p.id)
+    and nullif(btrim(u.email::text), '') is not null
+  order by p.name, p.id;
+end;
+$function$;
+revoke all on function private.admin_player_email_rows() from public, anon, authenticated;
+grant execute on function private.admin_player_email_rows() to authenticated;
+
+-- Resolve the private helper at definition time without exposing its schema.
+create or replace function public.admin_get_player_emails()
+returns table(player_id uuid, email text)
+language sql
+stable security invoker
+set search_path = ''
+begin atomic
+  select e.player_id, e.email from private.admin_player_email_rows() e;
+end;
+revoke all on function public.admin_get_player_emails() from public, anon, authenticated;
+grant execute on function public.admin_get_player_emails() to authenticated;
