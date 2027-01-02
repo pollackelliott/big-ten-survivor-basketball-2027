@@ -493,10 +493,10 @@ function openPlayer(id){
   showSheet();
 }
 
-function gameLine(g){
+function gameLine(g,unpicked){
   const played=!!g.is_final,awayWon=played&&g.winner===g.away,homeWon=played&&g.winner===g.home;
   function side(team,won,score){return '<div class="game-team '+(won?'winner':'')+'"><span class="game-team-name conference-chip" style="background:'+teamColor(team)+';color:'+teamSecondaryColor(team)+'">'+esc(teamDisplay(team))+'</span>'+(played?' <span class="game-score">'+score+'</span>':'')+'</div>';}
-  return '<div class="game-row">'+side(g.away,awayWon,g.away_score)+'<div class="game-at">@</div>'+side(g.home,homeWon,g.home_score)+'</div>';
+  return '<div class="game-row'+(unpicked?' unpicked':'')+'">'+side(g.away,awayWon,g.away_score)+'<div class="game-at">@</div>'+side(g.home,homeWon,g.home_score)+'</div>';
 }
 function openWeek(week){
   const info=weekInfo(week),rows=BOARD_ROWS.filter(function(r){return r.week===week&&r.revealed&&r.team;});
@@ -505,9 +505,10 @@ function openWeek(week){
   const revealed=!!(deadline&&now>=deadline);
   let picks=rows.length?'<div class="week-section week-selection-section"><h3>Selections</h3>':'<div class="week-section week-selection-section week-selection-compact"><h3>Selections</h3>';
   if(!rows.length)picks+='<div class="week-selection-status">'+(revealed?'No selections to display.':(!opens||now<opens?'Picks not yet open':'Picks hidden'))+'</div>';
-  else Object.keys(counts).sort().forEach(function(team){picks+='<div class="pickstat-row"><span class="team-dot" style="--tc:'+teamColor(team)+';--tc2:'+teamSecondaryColor(team)+'"></span><div class="pickstat-name">'+esc(teamDisplay(team))+' <span class="opponent-context">'+esc(teamScheduleText(week,team))+'</span></div><div class="pickstat-count">'+counts[team]+'</div></div>';});
+  else Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);}).forEach(function(team){picks+='<div class="pickstat-row"><span class="team-dot" style="--tc:'+teamColor(team)+';--tc2:'+teamSecondaryColor(team)+'"></span><div class="pickstat-name">'+esc(teamDisplay(team))+' <span class="opponent-context">'+esc(teamScheduleText(week,team))+'</span></div><div class="pickstat-count">'+counts[team]+'</div></div>';});
   picks+='</div>';
   const pickCount=function(team){return counts[team]||0;};
+  const gamePickCount=function(g){return pickCount(g.away)+pickCount(g.home);};
   const gameAlphaName=function(g){
     return [g.away,g.home].slice().sort(function(a,b){return a.localeCompare(b);})[0];
   };
@@ -516,7 +517,7 @@ function openWeek(week){
   ['midweek','weekend'].forEach(function(slot){
     const gs=weekGames(week).filter(function(g){return g.slot===slot;}).sort(function(a,b){
       if(revealed){
-        const pickDiff=Math.max(pickCount(b.away),pickCount(b.home))-Math.max(pickCount(a.away),pickCount(a.home));
+        const pickDiff=gamePickCount(b)-gamePickCount(a);
         if(pickDiff!==0)return pickDiff;
       }
       const alphaDiff=gameAlphaName(a).localeCompare(gameAlphaName(b));
@@ -526,7 +527,7 @@ function openWeek(week){
     if(!gs.length)return;
     const isMidweek=slot==='midweek';
     const jump=isMidweek&&hasWeekend?'<button type="button" class="week-jump" id="jumpToWeekendGames" aria-controls="weekendGames">Weekend games ↓</button>':'';
-    games+='<div class="week-section week-game-section"'+(isMidweek?'':' id="weekendGames" tabindex="-1"')+'><div class="week-slot-heading"><div class="slot-label">'+(isMidweek?'MIDWEEK':'WEEKEND')+'</div>'+jump+'</div>'+gs.map(gameLine).join('')+'</div>';
+    games+='<div class="week-section week-game-section"'+(isMidweek?'':' id="weekendGames" tabindex="-1"')+'><div class="week-slot-heading"><div class="slot-label">'+(isMidweek?'MIDWEEK':'WEEKEND')+'</div>'+jump+'</div>'+gs.map(function(g){return gameLine(g,revealed&&gamePickCount(g)===0);}).join('')+'</div>';
   });
   const note=info&&info.lock_note?'<div class="current-pick-banner" style="margin:12px 20px 0">'+esc(info.lock_note)+'</div>':'';
   const miniByes=miniByeHTML(week);
