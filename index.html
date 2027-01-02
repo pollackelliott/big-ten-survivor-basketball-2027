@@ -137,11 +137,12 @@
   .admin-pick-tally tr:last-child td{border-bottom:0;}
   /* Inset pick tiles retain the original cell dimensions and result colors. */
   table.grid tbody td.pick.has-pick{position:relative;background:transparent;}
-  table.grid tbody td.pick.has-pick .pick-tile{position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;border-radius:4px;white-space:nowrap;pointer-events:none;text-decoration:inherit;}
+  table.grid tbody td.pick.has-pick .pick-tile{position:absolute;inset:4px 5px;display:flex;align-items:center;justify-content:center;border-radius:4px;white-space:nowrap;pointer-events:none;text-decoration:inherit;}
   table.grid tbody td.pick.has-pick.strike .pick-tile{background:rgba(242,194,48,.22);}
   table.grid tbody td.pick.has-pick.loss .pick-tile{background:rgba(226,104,92,.18);}
   table.grid tbody td.pick.has-pick.strike.out .pick-tile{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;}
   table.grid tbody td.pick.has-pick.loss .pick-tile{text-decoration:line-through;}
+  .full-grid-table table.grid tbody td.pick.has-pick .pick-tile{inset:3px 2px;}
 </style>
 </head>
 <body>
